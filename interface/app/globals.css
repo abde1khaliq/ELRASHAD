@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+:root {
+  /* Neutrals — cool gray, subtly tinted */
+  --bg: #ffffff;
+  --bg-subtle: #fafafa;
+  --bg-muted: #f4f4f5;
+  --bg-hover: #f4f4f5;
+  --panel: #ffffff;
+  --border: #ececee;
+  --border-strong: #d9d9dc;
+  --grid-line: #eaeaec;
+
+  --text: #17171a;
+  --text-secondary: #55555b;
+  --text-muted: #86868c;
+  --text-faint: #b4b4ba;
+
+  /* Accent — muted indigo */
+  --accent: oklch(0.52 0.15 262);
+  --accent-hover: oklch(0.46 0.16 262);
+  --accent-soft: oklch(0.96 0.03 262);
+  --accent-border: oklch(0.86 0.06 262);
+  --accent-text: oklch(0.42 0.15 262);
+
+  /* Status */
+  --ok: oklch(0.62 0.13 155);
+  --ok-soft: oklch(0.96 0.04 155);
+  --ok-text: oklch(0.42 0.11 155);
+
+  --warn: oklch(0.72 0.13 75);
+  --warn-soft: oklch(0.97 0.05 80);
+  --warn-text: oklch(0.48 0.13 65);
+
+  --bad: oklch(0.58 0.17 25);
+  --bad-soft: oklch(0.96 0.04 25);
+  --bad-text: oklch(0.45 0.15 25);
+
+  --info: oklch(0.6 0.1 230);
+  --info-soft: oklch(0.96 0.03 230);
+
+  /* Type */
+  --font-sans: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+
+  --sidebar-w: 220px;
+  --topbar-h: 48px;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  color: var(--text);
+  background: var(--bg);
+  font-size: 13.5px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+button { font-family: inherit; font-size: inherit; cursor: pointer; border: 0; background: none; color: inherit; padding: 0; }
+input, select { font-family: inherit; font-size: inherit; color: inherit; }
+
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  min-height: 100vh;
+}
