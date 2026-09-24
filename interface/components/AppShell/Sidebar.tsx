@@ -1,18 +1,7 @@
 "use client";
 
 import { Box, Flex, Text } from "@chakra-ui/react";
-import {
-  Settings,
-} from "lucide-react";
-
-// interface NavItem {
-  // // label: string;
-  // // icon: typeof Gauge;
-  // // href: string;
-// }
-
-// const navItems: NavItem[] = [
-// ];
+import { Plus, Settings } from "lucide-react";
 
 const classList = [
   { color: "oklch(0.55 0.16 264)", label: "Tuesday Group", active: true },
@@ -20,8 +9,6 @@ const classList = [
 ];
 
 export default function Sidebar() {
-  // const pathname = usePathname();
-
   return (
     <Box
       as="aside"
@@ -57,58 +44,38 @@ export default function Sidebar() {
       </Flex>
 
       <Box px="10px" pt="14px" flex="1">
-        {/* <Flex direction="column" gap="3px">
-          {navItems.map(({ label, icon: Icon, href }) => {
-            const isActive =
-              href === "/"
-                ? pathname === "/"
-                : pathname === href || pathname.startsWith(`${href}/`);
+        {/* Create Group Button */}
+        <Flex
+          as="button"
+          w="100%"
+          h="34px"
+          px="12px"
+          mb="16px"
+          align="center"
+          justify="center"
+          gap="8px"
+          borderRadius="var(--radius)"
+          bg="var(--accent)"
+          color="#ffffff"
+          fontWeight="600"
+          fontSize="12.5px"
+          cursor="pointer"
+          transition="all 0.12s ease"
+          _hover={{
+            bg: "var(--accent-hover)",
+            transform: "translateY(-1px)",
+            shadow: "var(--shadow-sm)",
+          }}
+          _active={{
+            transform: "translateY(0)",
+          }}
+        >
+          <Plus size={15} strokeWidth={2.2} />
+          <Text>Create Group</Text>
+        </Flex>
 
-            return (
-              <Link
-                key={label}
-                href={href}
-                style={{ textDecoration: "none" }}
-              >
-                <Flex
-                  h="34px"
-                  px="12px"
-                  align="center"
-                  gap="10px"
-                  borderRadius="var(--radius)"
-                  bg={isActive ? "var(--accent-soft)" : "transparent"}
-                  fontWeight={isActive ? "600" : "500"}
-                  fontSize="13px"
-                  color={isActive ? "var(--accent-text)" : "var(--text-secondary)"}
-                  cursor="pointer"
-                  transition="all 0.12s ease"
-                  border={
-                    isActive
-                      ? "1px solid var(--accent-border)"
-                      : "1px solid transparent"
-                  }
-                  _hover={{
-                    bg: isActive ? "var(--accent-soft)" : "var(--bg-muted)",
-                    color: isActive ? "var(--accent-text)" : "var(--text)",
-                  }}
-                >
-                  <Icon
-                    size={16}
-                    strokeWidth={isActive ? 2.2 : 1.8}
-                    color={
-                      isActive ? "var(--accent)" : "var(--text-muted)"
-                    }
-                  />
-                  <Text>{label}</Text>
-                </Flex>
-              </Link>
-            );
-          })}
-        </Flex>  */}
-
-        {/* Classes Section */}
+        {/* Groups Section */}
         <Text
-          // mt="24px"
           mb="8px"
           px="12px"
           fontSize="11px"
