@@ -1,11 +1,7 @@
 "use client";
 
 import { Box, Flex, Text } from "@chakra-ui/react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
-  Gauge,
-  CalendarDays,
   Settings,
 } from "lucide-react";
 
