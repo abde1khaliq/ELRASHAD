@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Flex, Grid, GridItem, Text } from "@chakra-ui/react";
+import { Box, Flex, Grid, GridItem, Image, Text } from "@chakra-ui/react";
 import { Ellipsis } from "lucide-react";
 import { Student } from "@/types/student";
 
@@ -95,8 +95,7 @@ export default function StudentTable({ students }: StudentTableProps) {
                   alignItems="center"
                 >
                   <Flex align="center" gap="10px">
-                    <Box
-                      as="img"
+                    <Image
                       src={student.image}
                       alt={student.name}
                       w="26px"
