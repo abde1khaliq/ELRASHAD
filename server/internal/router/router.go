@@ -1,6 +1,7 @@
 package router
 
 import (
+	"github.com/abde1khaliq/elrashad/internal/database/sqlc"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
