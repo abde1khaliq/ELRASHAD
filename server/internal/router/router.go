@@ -1,6 +1,7 @@
 package router
 
 import (
+	"github.com/abde1khaliq/elrashad/internal/api"
 	"github.com/abde1khaliq/elrashad/internal/database/sqlc"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -14,15 +15,18 @@ func Setup(queries *sqlc.Queries) *gin.Engine {
 	config.AllowHeaders = []string{"Origin", "Content-Type", "Accept", "Authorization"}
 	config.AllowCredentials = true
 
-	r := gin.Default()
+	router := gin.Default()
 
-	r.Use(cors.New(config))
+	router.Use(cors.New(config))
 
-	r.GET("/health", func(c *gin.Context) {
+	router.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{
 			"status": "ok",
 		})
 	})
 
-	return r
+	apiGroup := router.Group("/api")
+	api.UserRoutes(apiGroup, queries)
+
+	return router
 }
