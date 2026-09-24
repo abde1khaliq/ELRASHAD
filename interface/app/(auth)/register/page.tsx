@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { Box, Button, Flex, Heading, Input, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Heading, Input, Spinner, Text } from "@chakra-ui/react";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
 
@@ -253,13 +253,21 @@ export default function RegisterPage() {
             fontWeight="600"
             borderRadius="var(--radius)"
             mt="8px"
-            cursor="pointer"
+            cursor={loading ? "not-allowed" : "pointer"}
+            opacity={loading ? 0.85 : 1}
             transition="all 0.15s ease"
             _hover={{
               bg: "var(--accent-hover)",
             }}
           >
-            {loading ? "Creating account..." : "Create account"}
+            {loading ? (
+              <Flex align="center" justify="center" gap="8px">
+                <Spinner size="xs" color="white" borderWidth="2px" animationDuration="0.65s" />
+                <Text>Creating account...</Text>
+              </Flex>
+            ) : (
+              "Create account"
+            )}
           </Button>
         </Flex>
       </form>

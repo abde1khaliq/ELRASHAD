@@ -1,6 +1,7 @@
 "use client";
 
-import { Flex, Text, Button } from "@chakra-ui/react";
+import { useState } from "react";
+import { Flex, Text, Button, Spinner } from "@chakra-ui/react";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { LogOut, User } from "lucide-react";
@@ -13,7 +14,13 @@ const pageTitles: Record<string, string> = {
 export default function Topbar() {
   const pathname = usePathname();
   const { data: session } = useSession();
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const currentTitle = pageTitles[pathname] || "Dashboard";
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+    await signOut({ callbackUrl: "/login" });
+  };
 
   return (
     <Flex
@@ -49,7 +56,8 @@ export default function Topbar() {
 
           <Button
             size="xs"
-            onClick={() => signOut({ callbackUrl: "/login" })}
+            disabled={isSigningOut}
+            onClick={handleSignOut}
             display="flex"
             alignItems="center"
             gap="5px"
@@ -61,15 +69,20 @@ export default function Topbar() {
             bg="var(--bg-muted)"
             color="var(--text-secondary)"
             border="1px solid var(--border)"
-            cursor="pointer"
+            cursor={isSigningOut ? "not-allowed" : "pointer"}
+            opacity={isSigningOut ? 0.75 : 1}
             _hover={{
-              bg: "var(--bad-soft)",
-              color: "var(--bad)",
-              borderColor: "var(--bad)",
+              bg: isSigningOut ? "var(--bg-muted)" : "var(--bad-soft)",
+              color: isSigningOut ? "var(--text-secondary)" : "var(--bad)",
+              borderColor: isSigningOut ? "var(--border)" : "var(--bad)",
             }}
           >
-            <LogOut size={13} />
-            Sign out
+            {isSigningOut ? (
+              <Spinner size="xs" color="currentColor" borderWidth="2px" />
+            ) : (
+              <LogOut size={13} />
+            )}
+            <Text>{isSigningOut ? "Signing out..." : "Sign out"}</Text>
           </Button>
         </Flex>
       )}

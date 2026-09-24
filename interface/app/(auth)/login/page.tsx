@@ -3,7 +3,7 @@
 import { useState, Suspense } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Box, Button, Flex, Heading, Input, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Heading, Input, Spinner, Text } from "@chakra-ui/react";
 import Link from "next/link";
 import { LogIn } from "lucide-react";
 
@@ -160,13 +160,21 @@ function LoginForm() {
             fontWeight="600"
             borderRadius="var(--radius)"
             mt="8px"
-            cursor="pointer"
+            cursor={loading ? "not-allowed" : "pointer"}
+            opacity={loading ? 0.85 : 1}
             transition="all 0.15s ease"
             _hover={{
               bg: "var(--accent-hover)",
             }}
           >
-            {loading ? "Signing in..." : "Sign in"}
+            {loading ? (
+              <Flex align="center" justify="center" gap="8px">
+                <Spinner size="xs" color="white" borderWidth="2px" animationDuration="0.65s" />
+                <Text>Signing in...</Text>
+              </Flex>
+            ) : (
+              "Sign in"
+            )}
           </Button>
         </Flex>
       </form>
@@ -196,7 +204,13 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<Box textAlign="center">Loading...</Box>}>
+    <Suspense
+      fallback={
+        <Flex justify="center" align="center" py="40px">
+          <Spinner size="lg" color="var(--accent)" borderWidth="3px" />
+        </Flex>
+      }
+    >
       <LoginForm />
     </Suspense>
   );

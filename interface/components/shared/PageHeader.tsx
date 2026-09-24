@@ -1,12 +1,13 @@
 "use client";
 
-import { Box, Flex, Text } from "@chakra-ui/react";
+import { Box, Flex, Spinner, Text } from "@chakra-ui/react";
 import { LucideIcon } from "lucide-react";
 
 export interface PageHeaderAction {
   label: string;
   icon?: LucideIcon;
   primary?: boolean;
+  loading?: boolean;
   onClick?: () => void;
 }
 
@@ -59,7 +60,7 @@ export default function PageHeader({
               <Flex
                 key={idx}
                 as="button"
-                onClick={action.onClick}
+                onClick={action.loading ? undefined : action.onClick}
                 h="34px"
                 px="14px"
                 borderRadius="var(--radius)"
@@ -67,7 +68,8 @@ export default function PageHeader({
                 gap="8px"
                 fontWeight="600"
                 fontSize="13px"
-                cursor="pointer"
+                cursor={action.loading ? "not-allowed" : "pointer"}
+                opacity={action.loading ? 0.8 : 1}
                 transition="all 0.12s ease"
                 bg={action.primary ? "var(--accent)" : "var(--panel)"}
                 color={action.primary ? "#ffffff" : "var(--text)"}
@@ -77,18 +79,24 @@ export default function PageHeader({
                     : "1px solid var(--border-strong)"
                 }
                 _hover={{
-                  bg: action.primary ? "var(--accent-hover)" : "var(--bg-muted)",
+                  bg: action.loading
+                    ? action.primary ? "var(--accent)" : "var(--panel)"
+                    : action.primary ? "var(--accent-hover)" : "var(--bg-muted)",
                   borderColor: action.primary
                     ? "var(--accent-hover)"
                     : "var(--border-strong)",
-                  transform: "translateY(-1px)",
+                  transform: action.loading ? "none" : "translateY(-1px)",
                   shadow: "var(--shadow-sm)",
                 }}
                 _active={{
-                  transform: "translateY(0)",
+                  transform: action.loading ? "none" : "translateY(0)",
                 }}
               >
-                {Icon && <Icon size={15} strokeWidth={2} />}
+                {action.loading ? (
+                  <Spinner size="xs" color="currentColor" borderWidth="2px" />
+                ) : (
+                  Icon && <Icon size={15} strokeWidth={2} />
+                )}
                 <Text>{action.label}</Text>
               </Flex>
             );
