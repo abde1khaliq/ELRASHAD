@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import PageHeader from "@/components/shared/PageHeader";
 
 import StudentTable from "@/components/dashboard/StudentTable";

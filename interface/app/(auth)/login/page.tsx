@@ -1,0 +1,203 @@
+"use client";
+
+import { useState, Suspense } from "react";
+import { signIn } from "next-auth/react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Box, Button, Flex, Heading, Input, Text } from "@chakra-ui/react";
+import Link from "next/link";
+import { LogIn } from "lucide-react";
+
+function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl") || "/";
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      const res = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+      });
+
+      if (res?.error) {
+        setError("Invalid email or password. Please try again.");
+        setLoading(false);
+      } else {
+        router.push(callbackUrl);
+        router.refresh();
+      }
+    } catch {
+      setError("An unexpected error occurred. Please try again.");
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Box>
+      {/* Brand & Title */}
+      <Flex direction="column" align="center" textAlign="center" mb="28px">
+        <Flex
+          w="40px"
+          h="40px"
+          borderRadius="var(--radius-md)"
+          bg="var(--accent-soft)"
+          color="var(--accent)"
+          align="center"
+          justify="center"
+          mb="14px"
+        >
+          <LogIn size={20} />
+        </Flex>
+        <Heading
+          as="h1"
+          fontSize="20px"
+          fontWeight="700"
+          letterSpacing="-0.02em"
+          color="var(--text)"
+        >
+          Sign in to ELRASHAD
+        </Heading>
+        <Text fontSize="13px" color="var(--text-muted)" mt="4px">
+          Enter your credentials to access the dashboard
+        </Text>
+      </Flex>
+
+      {/* Error Message */}
+      {error && (
+        <Box
+          bg="var(--bad-soft)"
+          color="var(--bad-text)"
+          p="10px 14px"
+          borderRadius="var(--radius)"
+          fontSize="12.5px"
+          mb="20px"
+          border="1px solid var(--bad)"
+        >
+          {error}
+        </Box>
+      )}
+
+      {/* Form */}
+      <form onSubmit={handleSubmit}>
+        <Flex direction="column" gap="16px">
+          <Box>
+            <Text
+              as="label"
+              fontSize="12.5px"
+              fontWeight="600"
+              color="var(--text)"
+              mb="6px"
+              display="block"
+            >
+              Email address
+            </Text>
+            <Input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              required
+              h="38px"
+              fontSize="13.5px"
+              bg="var(--bg)"
+              border="1px solid var(--border-strong)"
+              borderRadius="var(--radius)"
+              _focus={{
+                borderColor: "var(--accent)",
+                outline: "none",
+              }}
+            />
+          </Box>
+
+          <Box>
+            <Flex justify="space-between" align="center" mb="6px">
+              <Text
+                as="label"
+                fontSize="12.5px"
+                fontWeight="600"
+                color="var(--text)"
+                display="block"
+              >
+                Password
+              </Text>
+            </Flex>
+            <Input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              required
+              minLength={8}
+              h="38px"
+              fontSize="13.5px"
+              bg="var(--bg)"
+              border="1px solid var(--border-strong)"
+              borderRadius="var(--radius)"
+              _focus={{
+                borderColor: "var(--accent)",
+                outline: "none",
+              }}
+            />
+          </Box>
+
+          <Button
+            type="submit"
+            disabled={loading}
+            bg="var(--accent)"
+            color="white"
+            h="38px"
+            fontSize="13.5px"
+            fontWeight="600"
+            borderRadius="var(--radius)"
+            mt="8px"
+            cursor="pointer"
+            transition="all 0.15s ease"
+            _hover={{
+              bg: "var(--accent-hover)",
+            }}
+          >
+            {loading ? "Signing in..." : "Sign in"}
+          </Button>
+        </Flex>
+      </form>
+
+      {/* Footer link */}
+      <Text
+        fontSize="12.5px"
+        color="var(--text-muted)"
+        mt="24px"
+        textAlign="center"
+      >
+        Don&apos;t have an account?{" "}
+        <Link
+          href="/register"
+          style={{
+            color: "var(--accent)",
+            fontWeight: 600,
+            textDecoration: "none",
+          }}
+        >
+          Create one
+        </Link>
+      </Text>
+    </Box>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<Box textAlign="center">Loading...</Box>}>
+      <LoginForm />
+    </Suspense>
+  );
+}
