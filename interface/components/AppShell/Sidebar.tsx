@@ -9,16 +9,14 @@ import {
   Settings,
 } from "lucide-react";
 
-interface NavItem {
-  label: string;
-  icon: typeof Gauge;
-  href: string;
-}
+// interface NavItem {
+  // // label: string;
+  // // icon: typeof Gauge;
+  // // href: string;
+// }
 
-const navItems: NavItem[] = [
-  { label: "Dashboard", icon: Gauge, href: "/" },
-  { label: "Attendance", icon: CalendarDays, href: "/attendance" },
-];
+// const navItems: NavItem[] = [
+// ];
 
 const classList = [
   { color: "oklch(0.55 0.16 264)", label: "Tuesday Group", active: true },
@@ -26,7 +24,7 @@ const classList = [
 ];
 
 export default function Sidebar() {
-  const pathname = usePathname();
+  // const pathname = usePathname();
 
   return (
     <Box
@@ -62,9 +60,8 @@ export default function Sidebar() {
         </Text>
       </Flex>
 
-      {/* Main Navigation */}
       <Box px="10px" pt="14px" flex="1">
-        <Flex direction="column" gap="3px">
+        {/* <Flex direction="column" gap="3px">
           {navItems.map(({ label, icon: Icon, href }) => {
             const isActive =
               href === "/"
@@ -111,11 +108,11 @@ export default function Sidebar() {
               </Link>
             );
           })}
-        </Flex>
+        </Flex>  */}
 
         {/* Classes Section */}
         <Text
-          mt="24px"
+          // mt="24px"
           mb="8px"
           px="12px"
           fontSize="11px"

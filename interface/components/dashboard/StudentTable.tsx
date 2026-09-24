@@ -95,22 +95,18 @@ export default function StudentTable({ students }: StudentTableProps) {
                   alignItems="center"
                 >
                   <Flex align="center" gap="10px">
-                    <Flex
+                    <Box
+                      as="img"
+                      src={student.image}
+                      alt={student.name}
                       w="26px"
                       h="26px"
                       borderRadius="50%"
-                      bg={student.color}
-                      color="#ffffff"
-                      align="center"
-                      justify="center"
-                      fontSize="10px"
-                      fontWeight="700"
-                      fontFamily="var(--font-mono)"
-                      shadow="0 1px 2px rgba(0,0,0,0.1)"
+                      objectFit="cover"
+                      border="1px solid var(--border)"
+                      shadow="0 1px 2px rgba(0,0,0,0.06)"
                       flexShrink={0}
-                    >
-                      {student.initials}
-                    </Flex>
+                    />
                     <Box>
                       <Text
                         fontWeight="600"
