@@ -8,15 +8,11 @@ import {
   GridItem,
   Image,
   Input,
-  SimpleGrid,
   Text,
 } from "@chakra-ui/react";
 import {
-  CheckCircle2,
-  Clock,
   Search,
   Users,
-  XCircle,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -26,7 +22,6 @@ import {
   DEFAULT_SESSIONS,
   generateAttendanceGrid,
 } from "@/types/dashboard-grid";
-import MetricCard from "./MetricCard";
 
 interface AttendanceTableProps {
   students: Student[];
@@ -72,48 +67,18 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
     );
   }, [attendanceData, searchQuery]);
 
-  // High-level KPI metrics
-  const overallRate = useMemo(() => {
-    if (attendanceData.length === 0) return 0;
-    const sum = attendanceData.reduce(
-      (acc, curr) => acc + curr.attendanceRate,
-      0
-    );
-    return Math.round(sum / attendanceData.length);
-  }, [attendanceData]);
-
-  const perfectCount = useMemo(() => {
-    return attendanceData.filter((r) => r.attendanceRate === 100).length;
-  }, [attendanceData]);
-
   // Scroll helpers for wide grid navigation
   const handleScroll = (direction: "left" | "right") => {
     if (!scrollContainerRef.current) return;
-    const offset = direction === "left" ? -300 : 300;
+    const offset = direction === "left" ? -260 : 260;
     scrollContainerRef.current.scrollBy({ left: offset, behavior: "smooth" });
   };
 
-  const columnTemplate = `40px 230px repeat(${visibleSessions.length}, 96px) 100px 90px`;
+  const columnTemplate = `40px 210px 76px repeat(${visibleSessions.length}, 64px)`;
 
   return (
     <Box>
-      {/* KPI Metric Cards */}
-      <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap="14px" mb="20px">
-        <MetricCard
-          label="Overall Attendance"
-          value={students.length > 0 ? `${overallRate}%` : "—"}
-          note={overallRate >= 85 ? "+3.2% vs last month" : "Needs attention"}
-          positive={overallRate >= 85}
-          negative={overallRate < 75 && students.length > 0}
-        />
-        <MetricCard
-          label="Total Lectures"
-          value={`${allSessions.length}`}
-          note="Full semester curriculum"
-        />
-      </SimpleGrid>
-
-      {/* Action and Search Controls Bar */}
+      {/* Controls Bar */}
       <Flex
         justify="space-between"
         align="center"
@@ -125,7 +90,7 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
           {/* Search Bar */}
           <Flex
             align="center"
-            w={{ base: "100%", sm: "280px" }}
+            w={{ base: "100%", sm: "260px" }}
             h="34px"
             px="10px"
             borderRadius="var(--radius)"
@@ -139,7 +104,7 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
           >
             <Search size={14} color="var(--text-muted)" />
             <Input
-              placeholder="Search student by name or code..."
+              placeholder="Search student..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               border="none"
@@ -151,10 +116,63 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
               _placeholder={{ color: "var(--text-muted)" }}
             />
           </Flex>
+
+          {/* Month Filter Pills */}
+          <Flex
+            align="center"
+            bg="var(--bg-muted)"
+            p="2px"
+            borderRadius="var(--radius)"
+            gap="2px"
+            overflowX="auto"
+          >
+            {months.map((month) => {
+              const active = selectedMonth === month;
+              return (
+                <Flex
+                  key={month}
+                  as="button"
+                  onClick={() => setSelectedMonth(month)}
+                  px="10px"
+                  py="4px"
+                  borderRadius="var(--radius-sm)"
+                  fontSize="11.5px"
+                  fontWeight={active ? "600" : "500"}
+                  bg={active ? "var(--panel)" : "transparent"}
+                  color={active ? "var(--text)" : "var(--text-secondary)"}
+                  shadow={active ? "var(--shadow-sm)" : "none"}
+                  transition="all 0.12s ease"
+                  cursor="pointer"
+                  whiteSpace="nowrap"
+                  _hover={{
+                    color: "var(--text)",
+                  }}
+                >
+                  {month === "All" ? `All (${allSessions.length})` : month}
+                </Flex>
+              );
+            })}
+          </Flex>
         </Flex>
 
-        {/* Scroll Controls & Actions */}
-        <Flex gap="8px" align="center">
+        {/* Scroll Controls & Legend */}
+        <Flex gap="12px" align="center">
+          {/* Status Legend */}
+          <Flex align="center" gap="8px" fontSize="11px" color="var(--text-muted)">
+            <Flex align="center" gap="3px">
+              <Box w="14px" h="14px" borderRadius="3px" bg="var(--ok-soft)" color="var(--ok-text)" fontWeight="700" display="flex" alignItems="center" justifyContent="center" fontSize="10px">P</Box>
+              <Text>Present</Text>
+            </Flex>
+            <Flex align="center" gap="3px">
+              <Box w="14px" h="14px" borderRadius="3px" bg="var(--warn-soft)" color="var(--warn-text)" fontWeight="700" display="flex" alignItems="center" justifyContent="center" fontSize="10px">L</Box>
+              <Text>Late</Text>
+            </Flex>
+            <Flex align="center" gap="3px">
+              <Box w="14px" h="14px" borderRadius="3px" bg="var(--bad-soft)" color="var(--bad-text)" fontWeight="700" display="flex" alignItems="center" justifyContent="center" fontSize="10px">A</Box>
+              <Text>Absent</Text>
+            </Flex>
+          </Flex>
+
           {/* Left/Right Table Scrollers */}
           <Flex
             align="center"
@@ -166,8 +184,8 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
           >
             <Flex
               as="button"
-              w="28px"
-              h="28px"
+              w="26px"
+              h="26px"
               align="center"
               justify="center"
               borderRadius="var(--radius-sm)"
@@ -175,15 +193,15 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
               cursor="pointer"
               transition="all 0.1s ease"
               onClick={() => handleScroll("left")}
-              title="Scroll table left"
+              title="Scroll left"
               _hover={{ bg: "var(--bg-muted)", color: "var(--text)" }}
             >
-              <ChevronLeft size={15} />
+              <ChevronLeft size={14} />
             </Flex>
             <Flex
               as="button"
-              w="28px"
-              h="28px"
+              w="26px"
+              h="26px"
               align="center"
               justify="center"
               borderRadius="var(--radius-sm)"
@@ -191,16 +209,16 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
               cursor="pointer"
               transition="all 0.1s ease"
               onClick={() => handleScroll("right")}
-              title="Scroll table right"
+              title="Scroll right"
               _hover={{ bg: "var(--bg-muted)", color: "var(--text)" }}
             >
-              <ChevronRight size={15} />
+              <ChevronRight size={14} />
             </Flex>
           </Flex>
         </Flex>
       </Flex>
 
-      {/* Expanded Attendance Matrix Table Container */}
+      {/* Attendance Matrix Table */}
       <Box
         border="1px solid var(--border)"
         borderRadius="var(--radius-md)"
@@ -223,12 +241,12 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
             <Grid
               templateColumns={columnTemplate}
               bg="var(--bg-subtle)"
-              minH="44px"
+              minH="42px"
               borderBottom="1px solid var(--border)"
               alignItems="center"
               color="var(--text-secondary)"
               fontWeight="600"
-              fontSize="11.5px"
+              fontSize="11px"
               position="sticky"
               top="0"
               zIndex="10"
@@ -238,7 +256,7 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
                 h="100%"
                 display="flex"
                 alignItems="center"
-                px="12px"
+                justifyContent="center"
                 borderRight="1px solid var(--grid-line)"
                 position="sticky"
                 left="0px"
@@ -259,9 +277,25 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
                 left="40px"
                 bg="var(--bg-subtle)"
                 zIndex="12"
-                boxShadow="2px 0 4px -1px rgba(0, 0, 0, 0.05)"
               >
                 Student
+              </GridItem>
+
+              {/* Sticky Average Column Header at start */}
+              <GridItem
+                h="100%"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                px="6px"
+                borderRight="1px solid var(--border-strong)"
+                position="sticky"
+                left="250px"
+                bg="var(--bg-subtle)"
+                zIndex="12"
+                boxShadow="2px 0 4px -1px rgba(0, 0, 0, 0.06)"
+              >
+                Avg %
               </GridItem>
 
               {/* Lecture Session Column Headers */}
@@ -273,46 +307,22 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
                   flexDirection="column"
                   justifyContent="center"
                   alignItems="center"
-                  px="6px"
+                  px="2px"
                   borderRight="1px solid var(--grid-line)"
                   textAlign="center"
-                  _hover={{ bg: "var(--bg-muted)" }}
                 >
-                  <Text fontWeight="700" fontSize="11px" color="var(--text)">
-                    Lec {String(session.number).padStart(2, "0")}
+                  <Text fontWeight="700" fontSize="10.5px" color="var(--text)">
+                    L{session.number}
                   </Text>
                   <Text
-                    fontSize="10px"
+                    fontSize="9.5px"
                     color="var(--text-muted)"
                     fontFamily="var(--font-mono)"
                   >
-                    {session.date}
+                    {session.date.split(" ")[0]}
                   </Text>
                 </GridItem>
               ))}
-
-              {/* Summary Header: Attended */}
-              <GridItem
-                h="100%"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                px="8px"
-                borderRight="1px solid var(--grid-line)"
-              >
-                Attended
-              </GridItem>
-
-              {/* Summary Header: Rate */}
-              <GridItem
-                h="100%"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                px="8px"
-              >
-                Rate
-              </GridItem>
             </Grid>
 
             {/* Table Body */}
@@ -330,7 +340,7 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
               </Box>
             ) : (
               filteredData.map((row, index) => {
-                const { student, records, totalAttended, attendanceRate } = row;
+                const { student, records, attendanceRate } = row;
                 const displayCode =
                   student.code != null ? String(student.code) : "—";
 
@@ -338,7 +348,7 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
                   <Grid
                     key={student.id}
                     templateColumns={columnTemplate}
-                    minH="54px"
+                    minH="48px"
                     borderBottom={
                       index < filteredData.length - 1
                         ? "1px solid var(--grid-line)"
@@ -357,14 +367,14 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
                     {/* Sticky # Index Cell */}
                     <GridItem
                       className="sticky-col"
-                      px="12px"
                       color="var(--text-muted)"
-                      fontSize="12px"
+                      fontSize="11.5px"
                       fontFamily="var(--font-mono)"
                       borderRight="1px solid var(--grid-line)"
                       h="100%"
                       display="flex"
                       alignItems="center"
+                      justifyContent="center"
                       position="sticky"
                       left="0px"
                       bg="var(--panel)"
@@ -378,177 +388,70 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
                       className="sticky-col"
                       h="100%"
                       borderRight="1px solid var(--grid-line)"
-                      px="12px"
+                      px="10px"
                       display="flex"
                       alignItems="center"
                       position="sticky"
                       left="40px"
                       bg="var(--panel)"
                       zIndex="2"
-                      boxShadow="2px 0 4px -1px rgba(0, 0, 0, 0.05)"
                     >
-                      <Flex align="center" gap="10px">
+                      <Flex align="center" gap="8px" overflow="hidden">
                         <Image
                           src={DEFAULT_PROFILE_PICTURE}
                           alt={student.username}
-                          w="28px"
-                          h="28px"
+                          w="24px"
+                          h="24px"
                           borderRadius="50%"
                           objectFit="cover"
                           border="1px solid var(--border)"
-                          shadow="0 1px 2px rgba(0,0,0,0.06)"
                           flexShrink={0}
                         />
-                        <Box overflow="hidden" maxW="150px">
+                        <Box overflow="hidden">
                           <Text
                             fontWeight="600"
                             color="var(--text)"
-                            fontSize="13px"
+                            fontSize="12.5px"
                             lineHeight="1.2"
                             truncate
                           >
                             {student.username}
                           </Text>
-                          <Flex align="center" gap="5px" mt="2px">
-                            <Text
-                              color="var(--text-muted)"
-                              fontSize="11px"
-                              fontFamily="var(--font-mono)"
-                            >
-                              #{displayCode}
-                            </Text>
-                            {student.phone_number && (
-                              <>
-                                <Text color="var(--text-faint)" fontSize="10px">
-                                  •
-                                </Text>
-                                <Text
-                                  color="var(--text-muted)"
-                                  fontSize="10.5px"
-                                  fontFamily="var(--font-mono)"
-                                  truncate
-                                >
-                                  {student.phone_number}
-                                </Text>
-                              </>
-                            )}
-                          </Flex>
+                          <Text
+                            color="var(--text-muted)"
+                            fontSize="10.5px"
+                            fontFamily="var(--font-mono)"
+                            mt="1px"
+                            truncate
+                          >
+                            #{displayCode}
+                          </Text>
                         </Box>
                       </Flex>
                     </GridItem>
 
-                    {/* Session Attendance Cells */}
-                    {visibleSessions.map((session) => {
-                      const record = records[session.id] || {
-                        status: "Present",
-                      };
-                      return (
-                        <GridItem
-                          key={session.id}
-                          h="100%"
-                          borderRight="1px solid var(--grid-line)"
-                          px="4px"
-                          display="flex"
-                          alignItems="center"
-                          justifyContent="center"
-                        >
-                          {record.status === "Present" && (
-                            <Flex
-                              align="center"
-                              gap="3px"
-                              px="6px"
-                              py="2px"
-                              borderRadius="999px"
-                              bg="var(--ok-soft)"
-                              color="var(--ok-text)"
-                              fontSize="10.5px"
-                              fontWeight="600"
-                            >
-                              <CheckCircle2 size={11} strokeWidth={2.4} />
-                              <Text>Present</Text>
-                            </Flex>
-                          )}
-                          {record.status === "Late" && (
-                            <Flex
-                              align="center"
-                              gap="3px"
-                              px="6px"
-                              py="2px"
-                              borderRadius="999px"
-                              bg="var(--warn-soft)"
-                              color="var(--warn-text)"
-                              fontSize="10.5px"
-                              fontWeight="600"
-                            >
-                              <Clock size={11} strokeWidth={2.4} />
-                              <Text>Late</Text>
-                            </Flex>
-                          )}
-                          {record.status === "Absent" && (
-                            <Flex
-                              align="center"
-                              gap="3px"
-                              px="6px"
-                              py="2px"
-                              borderRadius="999px"
-                              bg="var(--bad-soft)"
-                              color="var(--bad-text)"
-                              fontSize="10.5px"
-                              fontWeight="600"
-                            >
-                              <XCircle size={11} strokeWidth={2.4} />
-                              <Text>Absent</Text>
-                            </Flex>
-                          )}
-                          {record.status === "Excused" && (
-                            <Flex
-                              align="center"
-                              px="6px"
-                              py="2px"
-                              borderRadius="999px"
-                              bg="var(--info-soft)"
-                              color="var(--text-secondary)"
-                              fontSize="10.5px"
-                              fontWeight="600"
-                            >
-                              <Text>Excused</Text>
-                            </Flex>
-                          )}
-                        </GridItem>
-                      );
-                    })}
-
-                    {/* Attended / Total Column */}
+                    {/* Sticky Average Column at start */}
                     <GridItem
+                      className="sticky-col"
                       h="100%"
-                      borderRight="1px solid var(--grid-line)"
-                      px="8px"
+                      borderRight="1px solid var(--border-strong)"
+                      px="6px"
                       display="flex"
                       alignItems="center"
                       justifyContent="center"
-                      fontFamily="var(--font-mono)"
-                      fontSize="12px"
-                      color="var(--text-secondary)"
-                      fontWeight="600"
-                    >
-                      {totalAttended} / {allSessions.length}
-                    </GridItem>
-
-                    {/* Attendance Rate % */}
-                    <GridItem
-                      h="100%"
-                      px="8px"
-                      display="flex"
-                      alignItems="center"
-                      justifyContent="center"
+                      position="sticky"
+                      left="250px"
+                      bg="var(--panel)"
+                      zIndex="2"
+                      boxShadow="2px 0 4px -1px rgba(0, 0, 0, 0.06)"
                     >
                       <Flex
                         align="center"
                         justify="center"
-                        w="54px"
-                        py="3px"
+                        w="46px"
+                        py="2px"
                         borderRadius="var(--radius-sm)"
-                        fontSize="11.5px"
+                        fontSize="11px"
                         fontWeight="700"
                         fontFamily="var(--font-mono)"
                         bg={
@@ -569,6 +472,66 @@ export default function AttendanceTable({ students }: AttendanceTableProps) {
                         {attendanceRate}%
                       </Flex>
                     </GridItem>
+
+                    {/* Color-Filled Session Attendance Box Cells */}
+                    {visibleSessions.map((session) => {
+                      const record = records[session.id] || {
+                        status: "Present",
+                      };
+
+                      let bg = "var(--ok-soft)";
+                      let color = "var(--ok-text)";
+                      let letter = "P";
+                      let title = "Present";
+
+                      if (record.status === "Late") {
+                        bg = "var(--warn-soft)";
+                        color = "var(--warn-text)";
+                        letter = "L";
+                        title = "Late";
+                      } else if (record.status === "Absent") {
+                        bg = "var(--bad-soft)";
+                        color = "var(--bad-text)";
+                        letter = "A";
+                        title = "Absent";
+                      } else if (record.status === "Excused") {
+                        bg = "var(--info-soft)";
+                        color = "var(--text-secondary)";
+                        letter = "E";
+                        title = "Excused";
+                      }
+
+                      return (
+                        <GridItem
+                          key={session.id}
+                          h="100%"
+                          borderRight="1px solid var(--grid-line)"
+                          display="flex"
+                          alignItems="center"
+                          justifyContent="center"
+                        >
+                          <Flex
+                            w="100%"
+                            h="100%"
+                            bg={bg}
+                            color={color}
+                            align="center"
+                            justify="center"
+                            fontWeight="700"
+                            fontSize="11.5px"
+                            fontFamily="var(--font-mono)"
+                            title={`${title} - Lec ${session.number} (${session.date})`}
+                            transition="all 0.1s ease"
+                            _hover={{
+                              transform: "scale(1.05)",
+                              shadow: "var(--shadow-sm)",
+                            }}
+                          >
+                            {letter}
+                          </Flex>
+                        </GridItem>
+                      );
+                    })}
                   </Grid>
                 );
               })

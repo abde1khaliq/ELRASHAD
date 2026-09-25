@@ -8,23 +8,15 @@ import {
   GridItem,
   Image,
   Input,
-  SimpleGrid,
   Text,
 } from "@chakra-ui/react";
-import {
-  CheckCircle2,
-  Clock,
-  Search,
-  Users,
-  XCircle,
-} from "lucide-react";
+import { Search, Users } from "lucide-react";
 import { Student } from "@/types/student";
 import { DEFAULT_PROFILE_PICTURE } from "@/lib/constants";
 import {
   DEFAULT_ASSIGNMENTS,
   generateHomeworkGrid,
 } from "@/types/dashboard-grid";
-import MetricCard from "./MetricCard";
 
 interface HomeworkTableProps {
   students: Student[];
@@ -51,43 +43,11 @@ export default function HomeworkTable({ students }: HomeworkTableProps) {
     );
   }, [homeworkData, searchQuery]);
 
-  // Overall KPI Metrics
-  const avgCompletionRate = useMemo(() => {
-    if (homeworkData.length === 0) return 0;
-    const sum = homeworkData.reduce(
-      (acc, curr) => acc + curr.completionRate,
-      0
-    );
-    return Math.round(sum / homeworkData.length);
-  }, [homeworkData]);
-
-  const fullyCompletedCount = useMemo(() => {
-    return homeworkData.filter((r) => r.completionRate === 100).length;
-  }, [homeworkData]);
+  const columnTemplate = `40px 210px 76px repeat(${assignments.length}, minmax(110px, 1fr))`;
 
   return (
     <Box>
-      {/* KPI Metric Cards */}
-      <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap="14px" mb="20px">
-        <MetricCard
-          label="Homework Completion"
-          value={students.length > 0 ? `${avgCompletionRate}%` : "—"}
-          note={
-            avgCompletionRate >= 85
-              ? "High engagement"
-              : "Assignments pending"
-          }
-          positive={avgCompletionRate >= 80}
-          negative={avgCompletionRate < 70 && students.length > 0}
-        />
-        <MetricCard
-          label="Total Assignments"
-          value={`${assignments.length}`}
-          note="Active this term"
-        />
-      </SimpleGrid>
-
-      {/* Action and Search Controls Bar */}
+      {/* Controls Bar */}
       <Flex
         justify="space-between"
         align="center"
@@ -95,7 +55,7 @@ export default function HomeworkTable({ students }: HomeworkTableProps) {
         mb="14px"
         wrap="wrap"
       >
-        <Flex align="center" gap="8px" flex="1" maxW="360px">
+        <Flex align="center" gap="8px" flex="1" maxW="300px">
           <Flex
             align="center"
             w="100%"
@@ -112,7 +72,7 @@ export default function HomeworkTable({ students }: HomeworkTableProps) {
           >
             <Search size={14} color="var(--text-muted)" />
             <Input
-              placeholder="Search student by name or code..."
+              placeholder="Search student..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               border="none"
@@ -125,48 +85,97 @@ export default function HomeworkTable({ students }: HomeworkTableProps) {
             />
           </Flex>
         </Flex>
+
+        {/* Legend */}
+        <Flex align="center" gap="8px" fontSize="11px" color="var(--text-muted)">
+          <Flex align="center" gap="3px">
+            <Box w="14px" h="14px" borderRadius="3px" bg="var(--ok-soft)" color="var(--ok-text)" fontWeight="700" display="flex" alignItems="center" justifyContent="center" fontSize="10px">G</Box>
+            <Text>Graded</Text>
+          </Flex>
+          <Flex align="center" gap="3px">
+            <Box w="14px" h="14px" borderRadius="3px" bg="var(--info-soft)" color="var(--accent-text)" fontWeight="700" display="flex" alignItems="center" justifyContent="center" fontSize="10px">S</Box>
+            <Text>Submitted</Text>
+          </Flex>
+          <Flex align="center" gap="3px">
+            <Box w="14px" h="14px" borderRadius="3px" bg="var(--warn-soft)" color="var(--warn-text)" fontWeight="700" display="flex" alignItems="center" justifyContent="center" fontSize="10px">L</Box>
+            <Text>Late</Text>
+          </Flex>
+          <Flex align="center" gap="3px">
+            <Box w="14px" h="14px" borderRadius="3px" bg="var(--bad-soft)" color="var(--bad-text)" fontWeight="700" display="flex" alignItems="center" justifyContent="center" fontSize="10px">M</Box>
+            <Text>Missing</Text>
+          </Flex>
+        </Flex>
       </Flex>
 
       {/* Homework Matrix Table */}
       <Box
         border="1px solid var(--border)"
         borderRadius="var(--radius-md)"
-        overflow="hidden"
         bg="var(--panel)"
         shadow="var(--shadow-sm)"
+        overflow="hidden"
       >
         <Box overflowX="auto">
-          <Box minW="960px">
+          <Box minW="720px">
             {/* Table Header */}
             <Grid
-              templateColumns={`40px minmax(220px, 1.8fr) repeat(${assignments.length}, minmax(130px, 1fr)) 110px 100px`}
+              templateColumns={columnTemplate}
               bg="var(--bg-subtle)"
-              minH="40px"
+              minH="42px"
               borderBottom="1px solid var(--border)"
               alignItems="center"
               color="var(--text-secondary)"
               fontWeight="600"
-              fontSize="11.5px"
+              fontSize="11px"
             >
+              {/* Sticky # Index Header */}
               <GridItem
                 h="100%"
                 display="flex"
                 alignItems="center"
-                px="12px"
+                justifyContent="center"
                 borderRight="1px solid var(--grid-line)"
+                position="sticky"
+                left="0px"
+                bg="var(--bg-subtle)"
+                zIndex="12"
               >
                 #
               </GridItem>
+
+              {/* Sticky Student Column Header */}
               <GridItem
                 h="100%"
                 display="flex"
                 alignItems="center"
                 px="12px"
                 borderRight="1px solid var(--grid-line)"
+                position="sticky"
+                left="40px"
+                bg="var(--bg-subtle)"
+                zIndex="12"
               >
                 Student
               </GridItem>
 
+              {/* Sticky Done % Column Header at start */}
+              <GridItem
+                h="100%"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                px="6px"
+                borderRight="1px solid var(--border-strong)"
+                position="sticky"
+                left="250px"
+                bg="var(--bg-subtle)"
+                zIndex="12"
+                boxShadow="2px 0 4px -1px rgba(0, 0, 0, 0.06)"
+              >
+                Avg %
+              </GridItem>
+
+              {/* Assignment Headers */}
               {assignments.map((assignment) => (
                 <GridItem
                   key={assignment.id}
@@ -191,27 +200,6 @@ export default function HomeworkTable({ students }: HomeworkTableProps) {
                   </Text>
                 </GridItem>
               ))}
-
-              <GridItem
-                h="100%"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                px="8px"
-                borderRight="1px solid var(--grid-line)"
-              >
-                Completed
-              </GridItem>
-
-              <GridItem
-                h="100%"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                px="8px"
-              >
-                Rate
-              </GridItem>
             </Grid>
 
             {/* Table Body */}
@@ -232,8 +220,6 @@ export default function HomeworkTable({ students }: HomeworkTableProps) {
                 const {
                   student,
                   submissions,
-                  completedCount,
-                  totalAssignments,
                   completionRate,
                 } = row;
                 const displayCode =
@@ -242,207 +228,111 @@ export default function HomeworkTable({ students }: HomeworkTableProps) {
                 return (
                   <Grid
                     key={student.id}
-                    templateColumns={`40px minmax(220px, 1.8fr) repeat(${assignments.length}, minmax(130px, 1fr)) 110px 100px`}
-                    minH="54px"
+                    templateColumns={columnTemplate}
+                    minH="48px"
                     borderBottom={
                       index < filteredData.length - 1
                         ? "1px solid var(--grid-line)"
                         : "0"
                     }
                     alignItems="center"
+                    bg="var(--panel)"
                     transition="background 0.08s ease"
                     _hover={{
                       bg: "var(--bg-subtle)",
+                      "& .sticky-col": {
+                        bg: "var(--bg-subtle)",
+                      },
                     }}
                   >
-                    {/* Index */}
+                    {/* Sticky # Index Cell */}
                     <GridItem
-                      px="12px"
+                      className="sticky-col"
                       color="var(--text-muted)"
-                      fontSize="12px"
+                      fontSize="11.5px"
                       fontFamily="var(--font-mono)"
                       borderRight="1px solid var(--grid-line)"
                       h="100%"
                       display="flex"
                       alignItems="center"
+                      justifyContent="center"
+                      position="sticky"
+                      left="0px"
+                      bg="var(--panel)"
+                      zIndex="2"
                     >
                       {index + 1}
                     </GridItem>
 
-                    {/* Student Info */}
+                    {/* Sticky Student Info Cell */}
                     <GridItem
+                      className="sticky-col"
                       h="100%"
                       borderRight="1px solid var(--grid-line)"
-                      px="12px"
+                      px="10px"
                       display="flex"
                       alignItems="center"
+                      position="sticky"
+                      left="40px"
+                      bg="var(--panel)"
+                      zIndex="2"
                     >
-                      <Flex align="center" gap="10px">
+                      <Flex align="center" gap="8px" overflow="hidden">
                         <Image
                           src={DEFAULT_PROFILE_PICTURE}
                           alt={student.username}
-                          w="28px"
-                          h="28px"
+                          w="24px"
+                          h="24px"
                           borderRadius="50%"
                           objectFit="cover"
                           border="1px solid var(--border)"
-                          shadow="0 1px 2px rgba(0,0,0,0.06)"
                           flexShrink={0}
                         />
-                        <Box>
+                        <Box overflow="hidden">
                           <Text
                             fontWeight="600"
                             color="var(--text)"
-                            fontSize="13px"
+                            fontSize="12.5px"
                             lineHeight="1.2"
+                            truncate
                           >
                             {student.username}
                           </Text>
-                          <Flex align="center" gap="6px" mt="2px">
-                            <Text
-                              color="var(--text-muted)"
-                              fontSize="11px"
-                              fontFamily="var(--font-mono)"
-                            >
-                              #{displayCode}
-                            </Text>
-                            {student.phone_number && (
-                              <>
-                                <Text color="var(--text-faint)" fontSize="10px">
-                                  •
-                                </Text>
-                                <Text
-                                  color="var(--text-muted)"
-                                  fontSize="11px"
-                                  fontFamily="var(--font-mono)"
-                                >
-                                  {student.phone_number}
-                                </Text>
-                              </>
-                            )}
-                          </Flex>
+                          <Text
+                            color="var(--text-muted)"
+                            fontSize="10.5px"
+                            fontFamily="var(--font-mono)"
+                            mt="1px"
+                            truncate
+                          >
+                            #{displayCode}
+                          </Text>
                         </Box>
                       </Flex>
                     </GridItem>
 
-                    {/* Assignment Submission Cells */}
-                    {assignments.map((assignment) => {
-                      const sub = submissions[assignment.id] || {
-                        status: "Missing",
-                      };
-
-                      return (
-                        <GridItem
-                          key={assignment.id}
-                          h="100%"
-                          borderRight="1px solid var(--grid-line)"
-                          px="8px"
-                          display="flex"
-                          alignItems="center"
-                          justifyContent="center"
-                        >
-                          {sub.status === "Graded" && (
-                            <Flex
-                              align="center"
-                              gap="4px"
-                              px="7px"
-                              py="2px"
-                              borderRadius="999px"
-                              bg="var(--ok-soft)"
-                              color="var(--ok-text)"
-                              fontSize="11px"
-                              fontWeight="600"
-                            >
-                              <CheckCircle2 size={11} strokeWidth={2.4} />
-                              <Text>
-                                {sub.points != null
-                                  ? `${sub.points}/${assignment.maxPoints}`
-                                  : "Graded"}
-                              </Text>
-                            </Flex>
-                          )}
-                          {sub.status === "Submitted" && (
-                            <Flex
-                              align="center"
-                              gap="4px"
-                              px="7px"
-                              py="2px"
-                              borderRadius="999px"
-                              bg="var(--info-soft)"
-                              color="var(--accent-text)"
-                              fontSize="11px"
-                              fontWeight="600"
-                            >
-                              <Text>Submitted</Text>
-                            </Flex>
-                          )}
-                          {sub.status === "Late" && (
-                            <Flex
-                              align="center"
-                              gap="4px"
-                              px="7px"
-                              py="2px"
-                              borderRadius="999px"
-                              bg="var(--warn-soft)"
-                              color="var(--warn-text)"
-                              fontSize="11px"
-                              fontWeight="600"
-                            >
-                              <Clock size={11} strokeWidth={2.4} />
-                              <Text>Late</Text>
-                            </Flex>
-                          )}
-                          {sub.status === "Missing" && (
-                            <Flex
-                              align="center"
-                              gap="4px"
-                              px="7px"
-                              py="2px"
-                              borderRadius="999px"
-                              bg="var(--bad-soft)"
-                              color="var(--bad-text)"
-                              fontSize="11px"
-                              fontWeight="600"
-                            >
-                              <XCircle size={11} strokeWidth={2.4} />
-                              <Text>Missing</Text>
-                            </Flex>
-                          )}
-                        </GridItem>
-                      );
-                    })}
-
-                    {/* Completed / Total */}
+                    {/* Sticky Average Column at start */}
                     <GridItem
+                      className="sticky-col"
                       h="100%"
-                      borderRight="1px solid var(--grid-line)"
-                      px="12px"
+                      borderRight="1px solid var(--border-strong)"
+                      px="6px"
                       display="flex"
                       alignItems="center"
                       justifyContent="center"
-                      fontFamily="var(--font-mono)"
-                      fontSize="12px"
-                      color="var(--text-secondary)"
-                      fontWeight="500"
-                    >
-                      {completedCount} / {totalAssignments}
-                    </GridItem>
-
-                    {/* Completion Rate % */}
-                    <GridItem
-                      h="100%"
-                      px="12px"
-                      display="flex"
-                      alignItems="center"
-                      justifyContent="center"
+                      position="sticky"
+                      left="250px"
+                      bg="var(--panel)"
+                      zIndex="2"
+                      boxShadow="2px 0 4px -1px rgba(0, 0, 0, 0.06)"
                     >
                       <Flex
                         align="center"
                         justify="center"
-                        w="54px"
-                        py="3px"
+                        w="46px"
+                        py="2px"
                         borderRadius="var(--radius-sm)"
-                        fontSize="11.5px"
+                        fontSize="11px"
                         fontWeight="700"
                         fontFamily="var(--font-mono)"
                         bg={
@@ -463,6 +353,66 @@ export default function HomeworkTable({ students }: HomeworkTableProps) {
                         {completionRate}%
                       </Flex>
                     </GridItem>
+
+                    {/* Color-Filled Homework Submission Box Cells */}
+                    {assignments.map((assignment) => {
+                      const sub = submissions[assignment.id] || {
+                        status: "Missing",
+                      };
+
+                      let bg = "var(--ok-soft)";
+                      let color = "var(--ok-text)";
+                      let letter = "G";
+                      let title = "Graded";
+
+                      if (sub.status === "Submitted") {
+                        bg = "var(--info-soft)";
+                        color = "var(--accent-text)";
+                        letter = "S";
+                        title = "Submitted";
+                      } else if (sub.status === "Late") {
+                        bg = "var(--warn-soft)";
+                        color = "var(--warn-text)";
+                        letter = "L";
+                        title = "Late";
+                      } else if (sub.status === "Missing") {
+                        bg = "var(--bad-soft)";
+                        color = "var(--bad-text)";
+                        letter = "M";
+                        title = "Missing";
+                      }
+
+                      return (
+                        <GridItem
+                          key={assignment.id}
+                          h="100%"
+                          borderRight="1px solid var(--grid-line)"
+                          display="flex"
+                          alignItems="center"
+                          justifyContent="center"
+                        >
+                          <Flex
+                            w="100%"
+                            h="100%"
+                            bg={bg}
+                            color={color}
+                            align="center"
+                            justify="center"
+                            fontWeight="700"
+                            fontSize="11.5px"
+                            fontFamily="var(--font-mono)"
+                            title={`${title} - ${assignment.title}`}
+                            transition="all 0.1s ease"
+                            _hover={{
+                              transform: "scale(1.03)",
+                              shadow: "var(--shadow-sm)",
+                            }}
+                          >
+                            {letter}
+                          </Flex>
+                        </GridItem>
+                      );
+                    })}
                   </Grid>
                 );
               })

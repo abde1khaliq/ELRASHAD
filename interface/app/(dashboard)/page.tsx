@@ -2,14 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Plus, CalendarCheck, GraduationCap, BookOpen } from "lucide-react";
-import { Box, Flex, SimpleGrid, Spinner, Text } from "@chakra-ui/react";
+import { Box, Flex, Spinner, Text } from "@chakra-ui/react";
 import PageHeader from "@/components/shared/PageHeader";
 import StudentTable from "@/components/dashboard/StudentTable";
 import AttendanceTable from "@/components/dashboard/AttendanceTable";
 import QuizTable from "@/components/dashboard/QuizTable";
 import HomeworkTable from "@/components/dashboard/HomeworkTable";
 import GroupTabs from "@/components/dashboard/GroupTabs";
-import MetricCard from "@/components/dashboard/MetricCard";
 import AddStudentModal from "@/components/modals/AddStudentModal";
 import { useGroup } from "@/context/group-context";
 import { clientProxy } from "@/lib/client-proxy";
@@ -62,9 +61,9 @@ export default function DashboardPage() {
   const tabCounts = useMemo(() => {
     return {
       students: students.length,
-      attendanceRate: students.length > 0 ? "92%" : undefined,
-      quizzes: 4,
-      homework: 4,
+      attendanceRate: students.length > 0 ? "0%" : undefined,
+      quizzes: 0,
+      homework: 0,
     };
   }, [students]);
 

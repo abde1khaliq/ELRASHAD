@@ -8,19 +8,12 @@ import {
   GridItem,
   Image,
   Input,
-  SimpleGrid,
   Text,
 } from "@chakra-ui/react";
-import {
-  Plus,
-  Search,
-  Users,
-  FileSpreadsheet,
-} from "lucide-react";
+import { Search, Users } from "lucide-react";
 import { Student } from "@/types/student";
 import { DEFAULT_PROFILE_PICTURE } from "@/lib/constants";
 import { DEFAULT_QUIZZES, generateQuizGrid } from "@/types/dashboard-grid";
-import MetricCard from "./MetricCard";
 
 interface QuizTableProps {
   students: Student[];
@@ -47,46 +40,11 @@ export default function QuizTable({ students }: QuizTableProps) {
     );
   }, [quizData, searchQuery]);
 
-  // Overall KPI Metrics
-  const groupAverage = useMemo(() => {
-    if (quizData.length === 0) return 0;
-    const sum = quizData.reduce((acc, curr) => acc + curr.averagePercentage, 0);
-    return Math.round(sum / quizData.length);
-  }, [quizData]);
-
-  const topStudentScore = useMemo(() => {
-    if (quizData.length === 0) return 0;
-    return Math.max(...quizData.map((r) => r.averagePercentage));
-  }, [quizData]);
-
-  const passCount = useMemo(() => {
-    return quizData.filter((r) => r.averagePercentage >= 60).length;
-  }, [quizData]);
-
-  const passRate =
-    quizData.length > 0 ? Math.round((passCount / quizData.length) * 100) : 0;
+  const columnTemplate = `40px 210px 76px repeat(${quizzes.length}, minmax(100px, 1fr))`;
 
   return (
     <Box>
-      {/* KPI Metric Cards */}
-      <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap="14px" mb="20px">
-        <MetricCard
-          label="Group Average Score"
-          value={students.length > 0 ? `${groupAverage}%` : "—"}
-          note={groupAverage >= 80 ? "Above benchmark (75%)" : "On track"}
-          positive={groupAverage >= 75}
-          negative={groupAverage < 65 && students.length > 0}
-        />
-        <MetricCard
-          label="Pass Rate"
-          value={students.length > 0 ? `${passRate}%` : "—"}
-          note={`${passCount} of ${students.length} students ≥ 60%`}
-          positive={passRate >= 80}
-        />
-
-      </SimpleGrid>
-
-      {/* Action and Search Controls Bar */}
+      {/* Controls Bar */}
       <Flex
         justify="space-between"
         align="center"
@@ -94,7 +52,7 @@ export default function QuizTable({ students }: QuizTableProps) {
         mb="14px"
         wrap="wrap"
       >
-        <Flex align="center" gap="8px" flex="1" maxW="360px">
+        <Flex align="center" gap="8px" flex="1" maxW="300px">
           <Flex
             align="center"
             w="100%"
@@ -111,7 +69,7 @@ export default function QuizTable({ students }: QuizTableProps) {
           >
             <Search size={14} color="var(--text-muted)" />
             <Input
-              placeholder="Search student by name or code..."
+              placeholder="Search student..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               border="none"
@@ -124,48 +82,93 @@ export default function QuizTable({ students }: QuizTableProps) {
             />
           </Flex>
         </Flex>
+
+        {/* Score Legend */}
+        <Flex align="center" gap="10px" fontSize="11px" color="var(--text-muted)">
+          <Flex align="center" gap="4px">
+            <Box w="12px" h="12px" borderRadius="2px" bg="var(--ok-soft)" />
+            <Text>≥ 85%</Text>
+          </Flex>
+          <Flex align="center" gap="4px">
+            <Box w="12px" h="12px" borderRadius="2px" bg="var(--warn-soft)" />
+            <Text>70-84%</Text>
+          </Flex>
+          <Flex align="center" gap="4px">
+            <Box w="12px" h="12px" borderRadius="2px" bg="var(--bad-soft)" />
+            <Text>&lt; 70%</Text>
+          </Flex>
+        </Flex>
       </Flex>
 
       {/* Quiz Marks Matrix Table */}
       <Box
         border="1px solid var(--border)"
         borderRadius="var(--radius-md)"
-        overflow="hidden"
         bg="var(--panel)"
         shadow="var(--shadow-sm)"
+        overflow="hidden"
       >
         <Box overflowX="auto">
-          <Box minW="960px">
+          <Box minW="720px">
             {/* Table Header */}
             <Grid
-              templateColumns={`40px minmax(220px, 1.8fr) repeat(${quizzes.length}, minmax(120px, 1fr)) 100px 90px 70px`}
+              templateColumns={columnTemplate}
               bg="var(--bg-subtle)"
-              minH="40px"
+              minH="42px"
               borderBottom="1px solid var(--border)"
               alignItems="center"
               color="var(--text-secondary)"
               fontWeight="600"
-              fontSize="11.5px"
+              fontSize="11px"
             >
+              {/* Sticky # Index Header */}
               <GridItem
                 h="100%"
                 display="flex"
                 alignItems="center"
-                px="12px"
+                justifyContent="center"
                 borderRight="1px solid var(--grid-line)"
+                position="sticky"
+                left="0px"
+                bg="var(--bg-subtle)"
+                zIndex="12"
               >
                 #
               </GridItem>
+
+              {/* Sticky Student Column Header */}
               <GridItem
                 h="100%"
                 display="flex"
                 alignItems="center"
                 px="12px"
                 borderRight="1px solid var(--grid-line)"
+                position="sticky"
+                left="40px"
+                bg="var(--bg-subtle)"
+                zIndex="12"
               >
                 Student
               </GridItem>
 
+              {/* Sticky Average Column Header at start */}
+              <GridItem
+                h="100%"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                px="6px"
+                borderRight="1px solid var(--border-strong)"
+                position="sticky"
+                left="250px"
+                bg="var(--bg-subtle)"
+                zIndex="12"
+                boxShadow="2px 0 4px -1px rgba(0, 0, 0, 0.06)"
+              >
+                Avg %
+              </GridItem>
+
+              {/* Quiz Headers */}
               {quizzes.map((quiz) => (
                 <GridItem
                   key={quiz.id}
@@ -181,56 +184,15 @@ export default function QuizTable({ students }: QuizTableProps) {
                   <Text fontWeight="700" fontSize="11px" color="var(--text)" truncate maxW="100%">
                     {quiz.title}
                   </Text>
-                  <Flex align="center" gap="4px" mt="1px">
-                    <Text
-                      fontSize="10px"
-                      color="var(--accent-text)"
-                      fontFamily="var(--font-mono)"
-                      fontWeight="600"
-                    >
-                      /{quiz.maxScore} pts
-                    </Text>
-                    <Text fontSize="9.5px" color="var(--text-faint)">
-                      •
-                    </Text>
-                    <Text fontSize="9.5px" color="var(--text-muted)">
-                      {quiz.date}
-                    </Text>
-                  </Flex>
+                  <Text
+                    fontSize="10px"
+                    color="var(--text-muted)"
+                    fontFamily="var(--font-mono)"
+                  >
+                    /{quiz.maxScore} pts · {quiz.date}
+                  </Text>
                 </GridItem>
               ))}
-
-              <GridItem
-                h="100%"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                px="8px"
-                borderRight="1px solid var(--grid-line)"
-              >
-                Total
-              </GridItem>
-
-              <GridItem
-                h="100%"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                px="8px"
-                borderRight="1px solid var(--grid-line)"
-              >
-                Average
-              </GridItem>
-
-              <GridItem
-                h="100%"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                px="8px"
-              >
-                Grade
-              </GridItem>
             </Grid>
 
             {/* Table Body */}
@@ -251,10 +213,7 @@ export default function QuizTable({ students }: QuizTableProps) {
                 const {
                   student,
                   scores,
-                  totalScore,
-                  maxTotalScore,
                   averagePercentage,
-                  letterGrade,
                 } = row;
                 const displayCode =
                   student.code != null ? String(student.code) : "—";
@@ -262,181 +221,111 @@ export default function QuizTable({ students }: QuizTableProps) {
                 return (
                   <Grid
                     key={student.id}
-                    templateColumns={`40px minmax(220px, 1.8fr) repeat(${quizzes.length}, minmax(120px, 1fr)) 100px 90px 70px`}
-                    minH="54px"
+                    templateColumns={columnTemplate}
+                    minH="48px"
                     borderBottom={
                       index < filteredData.length - 1
                         ? "1px solid var(--grid-line)"
                         : "0"
                     }
                     alignItems="center"
+                    bg="var(--panel)"
                     transition="background 0.08s ease"
                     _hover={{
                       bg: "var(--bg-subtle)",
+                      "& .sticky-col": {
+                        bg: "var(--bg-subtle)",
+                      },
                     }}
                   >
-                    {/* Index */}
+                    {/* Sticky # Index Cell */}
                     <GridItem
-                      px="12px"
+                      className="sticky-col"
                       color="var(--text-muted)"
-                      fontSize="12px"
+                      fontSize="11.5px"
                       fontFamily="var(--font-mono)"
                       borderRight="1px solid var(--grid-line)"
                       h="100%"
                       display="flex"
                       alignItems="center"
+                      justifyContent="center"
+                      position="sticky"
+                      left="0px"
+                      bg="var(--panel)"
+                      zIndex="2"
                     >
                       {index + 1}
                     </GridItem>
 
-                    {/* Student Info */}
+                    {/* Sticky Student Info Cell */}
                     <GridItem
+                      className="sticky-col"
                       h="100%"
                       borderRight="1px solid var(--grid-line)"
-                      px="12px"
+                      px="10px"
                       display="flex"
                       alignItems="center"
+                      position="sticky"
+                      left="40px"
+                      bg="var(--panel)"
+                      zIndex="2"
                     >
-                      <Flex align="center" gap="10px">
+                      <Flex align="center" gap="8px" overflow="hidden">
                         <Image
                           src={DEFAULT_PROFILE_PICTURE}
                           alt={student.username}
-                          w="28px"
-                          h="28px"
+                          w="24px"
+                          h="24px"
                           borderRadius="50%"
                           objectFit="cover"
                           border="1px solid var(--border)"
-                          shadow="0 1px 2px rgba(0,0,0,0.06)"
                           flexShrink={0}
                         />
-                        <Box>
+                        <Box overflow="hidden">
                           <Text
                             fontWeight="600"
                             color="var(--text)"
-                            fontSize="13px"
+                            fontSize="12.5px"
                             lineHeight="1.2"
+                            truncate
                           >
                             {student.username}
                           </Text>
-                          <Flex align="center" gap="6px" mt="2px">
-                            <Text
-                              color="var(--text-muted)"
-                              fontSize="11px"
-                              fontFamily="var(--font-mono)"
-                            >
-                              #{displayCode}
-                            </Text>
-                            {student.phone_number && (
-                              <>
-                                <Text color="var(--text-faint)" fontSize="10px">
-                                  •
-                                </Text>
-                                <Text
-                                  color="var(--text-muted)"
-                                  fontSize="11px"
-                                  fontFamily="var(--font-mono)"
-                                >
-                                  {student.phone_number}
-                                </Text>
-                              </>
-                            )}
-                          </Flex>
+                          <Text
+                            color="var(--text-muted)"
+                            fontSize="10.5px"
+                            fontFamily="var(--font-mono)"
+                            mt="1px"
+                            truncate
+                          >
+                            #{displayCode}
+                          </Text>
                         </Box>
                       </Flex>
                     </GridItem>
 
-                    {/* Quiz Marks Cells */}
-                    {quizzes.map((quiz) => {
-                      const scoreObj = scores[quiz.id];
-                      const score = scoreObj?.score;
-                      const hasScore = score != null;
-                      const scorePct = hasScore
-                        ? Math.round((score / quiz.maxScore) * 100)
-                        : 0;
-
-                      return (
-                        <GridItem
-                          key={quiz.id}
-                          h="100%"
-                          borderRight="1px solid var(--grid-line)"
-                          px="8px"
-                          display="flex"
-                          alignItems="center"
-                          justifyContent="center"
-                        >
-                          {hasScore ? (
-                            <Flex align="baseline" gap="3px">
-                              <Text
-                                fontWeight="700"
-                                fontSize="12.5px"
-                                fontFamily="var(--font-mono)"
-                                color={
-                                  scorePct >= 85
-                                    ? "var(--ok-text)"
-                                    : scorePct >= 70
-                                      ? "var(--text)"
-                                      : "var(--bad-text)"
-                                }
-                              >
-                                {score}
-                              </Text>
-                              <Text
-                                fontSize="10.5px"
-                                color="var(--text-faint)"
-                                fontFamily="var(--font-mono)"
-                              >
-                                /{quiz.maxScore}
-                              </Text>
-                            </Flex>
-                          ) : (
-                            <Flex
-                              px="6px"
-                              py="1px"
-                              borderRadius="var(--radius-sm)"
-                              bg="var(--bg-muted)"
-                              color="var(--text-muted)"
-                              fontSize="10.5px"
-                              fontWeight="600"
-                            >
-                              Missed
-                            </Flex>
-                          )}
-                        </GridItem>
-                      );
-                    })}
-
-                    {/* Total Score */}
+                    {/* Sticky Average Column at start */}
                     <GridItem
+                      className="sticky-col"
                       h="100%"
-                      borderRight="1px solid var(--grid-line)"
-                      px="8px"
+                      borderRight="1px solid var(--border-strong)"
+                      px="6px"
                       display="flex"
                       alignItems="center"
                       justifyContent="center"
-                      fontFamily="var(--font-mono)"
-                      fontSize="12px"
-                      fontWeight="600"
-                      color="var(--text)"
-                    >
-                      {totalScore}/{maxTotalScore}
-                    </GridItem>
-
-                    {/* Average % */}
-                    <GridItem
-                      h="100%"
-                      borderRight="1px solid var(--grid-line)"
-                      px="8px"
-                      display="flex"
-                      alignItems="center"
-                      justifyContent="center"
+                      position="sticky"
+                      left="250px"
+                      bg="var(--panel)"
+                      zIndex="2"
+                      boxShadow="2px 0 4px -1px rgba(0, 0, 0, 0.06)"
                     >
                       <Flex
                         align="center"
                         justify="center"
-                        px="8px"
+                        w="46px"
                         py="2px"
                         borderRadius="var(--radius-sm)"
-                        fontSize="11.5px"
+                        fontSize="11px"
                         fontWeight="700"
                         fontFamily="var(--font-mono)"
                         bg={
@@ -458,26 +347,64 @@ export default function QuizTable({ students }: QuizTableProps) {
                       </Flex>
                     </GridItem>
 
-                    {/* Grade Letter */}
-                    <GridItem
-                      h="100%"
-                      px="8px"
-                      display="flex"
-                      alignItems="center"
-                      justifyContent="center"
-                      fontWeight="700"
-                      fontSize="12.5px"
-                      fontFamily="var(--font-mono)"
-                      color={
-                        letterGrade.startsWith("A")
-                          ? "var(--ok-text)"
-                          : letterGrade.startsWith("B")
-                            ? "var(--accent)"
-                            : "var(--warn-text)"
+                    {/* Color-Filled Quiz Score Box Cells */}
+                    {quizzes.map((quiz) => {
+                      const scoreObj = scores[quiz.id];
+                      const score = scoreObj?.score;
+                      const hasScore = score != null;
+                      const scorePct = hasScore
+                        ? Math.round((score / quiz.maxScore) * 100)
+                        : 0;
+
+                      let bg = "var(--bg-muted)";
+                      let color = "var(--text-muted)";
+                      let displayContent = "M";
+
+                      if (hasScore) {
+                        displayContent = `${score}`;
+                        if (scorePct >= 85) {
+                          bg = "var(--ok-soft)";
+                          color = "var(--ok-text)";
+                        } else if (scorePct >= 70) {
+                          bg = "var(--warn-soft)";
+                          color = "var(--warn-text)";
+                        } else {
+                          bg = "var(--bad-soft)";
+                          color = "var(--bad-text)";
+                        }
                       }
-                    >
-                      {letterGrade}
-                    </GridItem>
+
+                      return (
+                        <GridItem
+                          key={quiz.id}
+                          h="100%"
+                          borderRight="1px solid var(--grid-line)"
+                          display="flex"
+                          alignItems="center"
+                          justifyContent="center"
+                        >
+                          <Flex
+                            w="100%"
+                            h="100%"
+                            bg={bg}
+                            color={color}
+                            align="center"
+                            justify="center"
+                            fontWeight="700"
+                            fontSize="12px"
+                            fontFamily="var(--font-mono)"
+                            title={hasScore ? `${score}/${quiz.maxScore} (${scorePct}%) - ${quiz.title}` : `Missed - ${quiz.title}`}
+                            transition="all 0.1s ease"
+                            _hover={{
+                              transform: "scale(1.03)",
+                              shadow: "var(--shadow-sm)",
+                            }}
+                          >
+                            {displayContent}
+                          </Flex>
+                        </GridItem>
+                      );
+                    })}
                   </Grid>
                 );
               })
