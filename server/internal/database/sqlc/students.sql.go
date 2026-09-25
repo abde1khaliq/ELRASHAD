@@ -12,19 +12,25 @@ import (
 )
 
 const createStudent = `-- name: CreateStudent :one
-INSERT INTO students (username, group_id, code)
-VALUES ($1, $2, $3)
-RETURNING id, username, created_at, updated_at, group_id, code
+INSERT INTO students (username, group_id, code, phone_number)
+VALUES ($1, $2, $3, $4)
+RETURNING id, username, created_at, updated_at, group_id, code, phone_number
 `
 
 type CreateStudentParams struct {
-	Username string      `json:"username"`
-	GroupID  int32       `json:"group_id"`
-	Code     pgtype.Int4 `json:"code"`
+	Username    string      `json:"username"`
+	GroupID     int32       `json:"group_id"`
+	Code        pgtype.Int4 `json:"code"`
+	PhoneNumber pgtype.Text `json:"phone_number"`
 }
 
 func (q *Queries) CreateStudent(ctx context.Context, arg CreateStudentParams) (Student, error) {
-	row := q.db.QueryRow(ctx, createStudent, arg.Username, arg.GroupID, arg.Code)
+	row := q.db.QueryRow(ctx, createStudent,
+		arg.Username,
+		arg.GroupID,
+		arg.Code,
+		arg.PhoneNumber,
+	)
 	var i Student
 	err := row.Scan(
 		&i.ID,
@@ -33,12 +39,13 @@ func (q *Queries) CreateStudent(ctx context.Context, arg CreateStudentParams) (S
 		&i.UpdatedAt,
 		&i.GroupID,
 		&i.Code,
+		&i.PhoneNumber,
 	)
 	return i, err
 }
 
 const getStudentsByGroupId = `-- name: GetStudentsByGroupId :many
-SELECT id, username, created_at, updated_at, group_id, code FROM students WHERE group_id = $1 ORDER BY id ASC
+SELECT id, username, created_at, updated_at, group_id, code, phone_number FROM students WHERE group_id = $1 ORDER BY id ASC
 `
 
 func (q *Queries) GetStudentsByGroupId(ctx context.Context, groupID int32) ([]Student, error) {
@@ -57,6 +64,7 @@ func (q *Queries) GetStudentsByGroupId(ctx context.Context, groupID int32) ([]St
 			&i.UpdatedAt,
 			&i.GroupID,
 			&i.Code,
+			&i.PhoneNumber,
 		); err != nil {
 			return nil, err
 		}

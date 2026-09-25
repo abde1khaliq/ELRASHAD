@@ -16,12 +16,13 @@ type Group struct {
 }
 
 type Student struct {
-	ID        int32            `json:"id"`
-	Username  string           `json:"username"`
-	CreatedAt pgtype.Timestamp `json:"created_at"`
-	UpdatedAt pgtype.Timestamp `json:"updated_at"`
-	GroupID   int32            `json:"group_id"`
-	Code      pgtype.Int4      `json:"code"`
+	ID          int32            `json:"id"`
+	Username    string           `json:"username"`
+	CreatedAt   pgtype.Timestamp `json:"created_at"`
+	UpdatedAt   pgtype.Timestamp `json:"updated_at"`
+	GroupID     int32            `json:"group_id"`
+	Code        pgtype.Int4      `json:"code"`
+	PhoneNumber pgtype.Text      `json:"phone_number"`
 }
 
 type User struct {

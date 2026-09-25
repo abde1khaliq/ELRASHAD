@@ -1,6 +1,6 @@
 -- name: CreateStudent :one
-INSERT INTO students (username, group_id, code)
-VALUES ($1, $2, $3)
+INSERT INTO students (username, group_id, code, phone_number)
+VALUES ($1, $2, $3, $4)
 RETURNING *;
 
 -- name: GetStudentsByGroupId :many

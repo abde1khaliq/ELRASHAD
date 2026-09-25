@@ -30,8 +30,20 @@ func TestGetGroupStudents_Success(t *testing.T) {
 				t.Errorf("expected groupID 5, got %d", groupID)
 			}
 			return []sqlc.Student{
-				{ID: 1, Username: "Ahmed", GroupID: 5, Code: pgtype.Int4{Int32: 1042, Valid: true}},
-				{ID: 2, Username: "Sara", GroupID: 5, Code: pgtype.Int4{Valid: false}},
+				{
+					ID:          1,
+					Username:    "Ahmed",
+					GroupID:     5,
+					Code:        pgtype.Int4{Int32: 1042, Valid: true},
+					PhoneNumber: pgtype.Text{String: "01021901638", Valid: true},
+				},
+				{
+					ID:          2,
+					Username:    "Sara",
+					GroupID:     5,
+					Code:        pgtype.Int4{Valid: false},
+					PhoneNumber: pgtype.Text{Valid: false},
+				},
 			}, nil
 		},
 	}
@@ -98,10 +110,11 @@ func TestCreateStudent_WithURLParam(t *testing.T) {
 				t.Errorf("unexpected params: %+v", arg)
 			}
 			return sqlc.Student{
-				ID:       1,
-				Username: arg.Username,
-				GroupID:  arg.GroupID,
-				Code:     arg.Code,
+				ID:          1,
+				Username:    arg.Username,
+				GroupID:     arg.GroupID,
+				Code:        arg.Code,
+				PhoneNumber: arg.PhoneNumber,
 			}, nil
 		},
 	}
@@ -130,26 +143,28 @@ func TestCreateStudent_WithURLParam(t *testing.T) {
 	}
 }
 
-func TestCreateStudent_WithBodyGroupIDAndCode(t *testing.T) {
+func TestCreateStudent_WithBodyGroupIDCodeAndPhone(t *testing.T) {
 	mock := &MockQuerier{
 		CreateStudentFn: func(ctx context.Context, arg sqlc.CreateStudentParams) (sqlc.Student, error) {
-			if arg.Username != "Jane" || arg.GroupID != 20 || !arg.Code.Valid || arg.Code.Int32 != 1042 {
+			if arg.Username != "Jane" || arg.GroupID != 20 || !arg.Code.Valid || arg.Code.Int32 != 1042 || !arg.PhoneNumber.Valid || arg.PhoneNumber.String != "01021901638" {
 				t.Errorf("unexpected params: %+v", arg)
 			}
 			return sqlc.Student{
-				ID:       2,
-				Username: arg.Username,
-				GroupID:  arg.GroupID,
-				Code:     arg.Code,
+				ID:          2,
+				Username:    arg.Username,
+				GroupID:     arg.GroupID,
+				Code:        arg.Code,
+				PhoneNumber: arg.PhoneNumber,
 			}, nil
 		},
 	}
 
 	router := setupStudentTestRouter(mock)
 	body, _ := json.Marshal(map[string]interface{}{
-		"username": "Jane",
-		"group_id": 20,
-		"code":     1042,
+		"username":     "Jane",
+		"group_id":     20,
+		"code":         1042,
+		"phone_number": "01021901638",
 	})
 	req, _ := http.NewRequest(http.MethodPost, "/students", bytes.NewBuffer(body))
 	req.Header.Set("Content-Type", "application/json")

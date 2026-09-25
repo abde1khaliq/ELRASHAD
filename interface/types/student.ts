@@ -5,4 +5,5 @@ export interface Student {
   updated_at?: string;
   group_id: number;
   code?: number | null;
+  phone_number?: string | null;
 }

@@ -10,9 +10,10 @@ import (
 )
 
 type createStudentRequest struct {
-	Username string `json:"username" binding:"required"`
-	GroupID  int32  `json:"group_id"`
-	Code     *int32 `json:"code"`
+	Username    string  `json:"username" binding:"required"`
+	GroupID     int32   `json:"group_id"`
+	Code        *int32  `json:"code"`
+	PhoneNumber *string `json:"phone_number"`
 }
 
 func GetGroupStudents(queries sqlc.Querier) gin.HandlerFunc {
@@ -59,10 +60,16 @@ func CreateStudent(queries sqlc.Querier) gin.HandlerFunc {
 			codeVal = pgtype.Int4{Int32: *form.Code, Valid: true}
 		}
 
+		var phoneVal pgtype.Text
+		if form.PhoneNumber != nil && *form.PhoneNumber != "" {
+			phoneVal = pgtype.Text{String: *form.PhoneNumber, Valid: true}
+		}
+
 		student, err := queries.CreateStudent(ctx.Request.Context(), sqlc.CreateStudentParams{
-			Username: form.Username,
-			GroupID:  groupID,
-			Code:     codeVal,
+			Username:    form.Username,
+			GroupID:     groupID,
+			Code:        codeVal,
+			PhoneNumber: phoneVal,
 		})
 		if err != nil {
 			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "could not create student"})

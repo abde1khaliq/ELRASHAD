@@ -22,6 +22,7 @@ export default function AddStudentModal({
 }: AddStudentModalProps) {
   const [username, setUsername] = useState("");
   const [code, setCode] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,6 +55,7 @@ export default function AddStudentModal({
         username: trimmedUsername,
         group_id: group.id,
         code: parsedCode,
+        phone_number: phoneNumber.trim() || undefined,
       }),
     });
 
@@ -61,6 +63,7 @@ export default function AddStudentModal({
       onStudentAdded(res.data);
       setUsername("");
       setCode("");
+      setPhoneNumber("");
       setIsSubmitting(false);
       onClose();
     } else {
@@ -191,7 +194,7 @@ export default function AddStudentModal({
             />
           </Box>
 
-          <Box mb="18px">
+          <Box mb="14px">
             <Flex justify="space-between" align="center" mb="6px">
               <Text
                 as="label"
@@ -219,6 +222,44 @@ export default function AddStudentModal({
               value={code}
               onChange={(e) => {
                 setCode(e.target.value);
+                if (error) setError(null);
+              }}
+              _focus={{
+                outline: "none",
+                borderColor: "var(--accent)",
+                boxShadow: "0 0 0 1px var(--accent)",
+              }}
+            />
+          </Box>
+
+          <Box mb="18px">
+            <Flex justify="space-between" align="center" mb="6px">
+              <Text
+                as="label"
+                fontSize="12px"
+                fontWeight="600"
+                color="var(--text-secondary)"
+              >
+                Phone Number
+              </Text>
+              <Text fontSize="11px" color="var(--text-muted)">
+                Optional
+              </Text>
+            </Flex>
+            <Input
+              type="tel"
+              w="100%"
+              h="36px"
+              px="12px"
+              borderRadius="var(--radius)"
+              borderColor="var(--border-strong)"
+              bg="var(--bg)"
+              fontSize="13px"
+              color="var(--text)"
+              placeholder="e.g. 01021901638"
+              value={phoneNumber}
+              onChange={(e) => {
+                setPhoneNumber(e.target.value);
                 if (error) setError(null);
               }}
               _focus={{

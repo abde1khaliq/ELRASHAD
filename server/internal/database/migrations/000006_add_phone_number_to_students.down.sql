@@ -1,0 +1,2 @@
+ALTER TABLE students
+    DROP COLUMN phone_number;

@@ -64,7 +64,7 @@ export default function StudentTable({ students }: StudentTableProps) {
                 <Grid
                   key={student.id}
                   templateColumns="40px minmax(260px, 2fr) 120px 48px"
-                  minH="50px"
+                  minH="54px"
                   borderBottom={
                     index < students.length - 1
                       ? "1px solid var(--grid-line)"
@@ -99,8 +99,8 @@ export default function StudentTable({ students }: StudentTableProps) {
                       <Image
                         src={DEFAULT_PROFILE_PICTURE}
                         alt={student.username}
-                        w="26px"
-                        h="26px"
+                        w="28px"
+                        h="28px"
                         borderRadius="50%"
                         objectFit="cover"
                         border="1px solid var(--border)"
@@ -116,6 +116,16 @@ export default function StudentTable({ students }: StudentTableProps) {
                         >
                           {student.username}
                         </Text>
+                        {student.phone_number && (
+                          <Text
+                            color="var(--text-muted)"
+                            fontSize="11px"
+                            mt="2px"
+                            fontFamily="var(--font-mono)"
+                          >
+                            {student.phone_number}
+                          </Text>
+                        )}
                       </Box>
                     </Flex>
                   </GridItem>
