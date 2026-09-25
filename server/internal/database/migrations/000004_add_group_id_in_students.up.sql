@@ -1,0 +1,2 @@
+ALTER TABLE students 
+    ADD COLUMN group_id INT NOT NULL REFERENCES groups(id) ON DELETE CASCADE

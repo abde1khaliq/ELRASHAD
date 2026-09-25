@@ -23,27 +23,27 @@ type loginRequest struct {
 }
 
 func RegisterUser(queries *sqlc.Queries) gin.HandlerFunc {
-	return func(c *gin.Context) {
+	return func(ctx *gin.Context) {
 		var form registerRequest
-		if err := c.ShouldBindJSON(&form); err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		if err := ctx.ShouldBindJSON(&form); err != nil {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
 
 		hash, err := bcrypt.GenerateFromPassword([]byte(form.Password), bcrypt.DefaultCost)
 		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to hash password"})
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to hash password"})
 			return
 		}
 
-		user, err := queries.CreateUser(c.Request.Context(), sqlc.CreateUserParams{
+		user, err := queries.CreateUser(ctx.Request.Context(), sqlc.CreateUserParams{
 			Username:     form.Username,
 			Email:        form.Email,
 			PasswordHash: string(hash),
 		})
 
 		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{
+			ctx.JSON(http.StatusInternalServerError, gin.H{
 				"error": "Failed to create user",
 			})
 			fmt.Print(err.Error())
@@ -51,34 +51,34 @@ func RegisterUser(queries *sqlc.Queries) gin.HandlerFunc {
 		}
 
 		user.PasswordHash = ""
-		c.JSON(http.StatusCreated, user)
+		ctx.JSON(http.StatusCreated, user)
 	}
 }
 
 func LoginUser(queries *sqlc.Queries) gin.HandlerFunc {
-	return func(c *gin.Context) {
+	return func(ctx *gin.Context) {
 		var form loginRequest
 
-		if err := c.ShouldBindJSON(&form); err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid login request"})
+		if err := ctx.ShouldBindJSON(&form); err != nil {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid login request"})
 			return
 		}
 
-		user, err := queries.GetUserByEmail(c.Request.Context(), form.Email)
+		user, err := queries.GetUserByEmail(ctx.Request.Context(), form.Email)
 
 		if !security.CheckPassword(form.Password, user.PasswordHash) {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid credentials"})
+			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "invalid credentials"})
 			return
 		}
 
 		accessToken, refreshToken, err := security.GenerateTokens(int(user.ID))
 		if err != nil {
 			log.Printf("failed to generate tokens for user %d: %v", user.ID, err)
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "could not process login"})
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "could not process login"})
 			return
 		}
 
-		c.JSON(http.StatusOK, gin.H{
+		ctx.JSON(http.StatusOK, gin.H{
 			"accessToken":  accessToken,
 			"refreshToken": refreshToken,
 		})
