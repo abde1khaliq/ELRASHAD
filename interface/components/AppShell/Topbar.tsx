@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Flex, Text, Button, Spinner } from "@chakra-ui/react";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
-import { LogOut, User } from "lucide-react";
+import { LogOut, User, PanelLeft } from "lucide-react";
 import { useGroup } from "@/context/group-context";
 
 const pageTitles: Record<string, string> = {
@@ -15,7 +15,7 @@ const pageTitles: Record<string, string> = {
 export default function Topbar() {
   const pathname = usePathname();
   const { data: session } = useSession();
-  const { selectedGroup } = useGroup();
+  const { selectedGroup, toggleSidebar } = useGroup();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const currentTitle = pageTitles[pathname] || "Dashboard";
 
@@ -29,7 +29,7 @@ export default function Topbar() {
       as="header"
       h="var(--topbar-h)"
       borderBottom="1px solid var(--border)"
-      px="24px"
+      px="20px"
       align="center"
       justify="space-between"
       bg="var(--bg)"
@@ -37,16 +37,38 @@ export default function Topbar() {
       top="0"
       zIndex="20"
     >
-      <Flex gap="8px" align="center" fontSize="13px">
-        <Text color="var(--text-secondary)" fontWeight="500">
-          {selectedGroup?.name || "Groups"}
-        </Text>
-        <Text color="var(--text-faint)" fontWeight="400">
-          /
-        </Text>
-        <Text fontWeight="600" color="var(--text)">
-          {currentTitle}
-        </Text>
+      <Flex gap="10px" align="center">
+        <Flex
+          as="button"
+          w="28px"
+          h="28px"
+          align="center"
+          justify="center"
+          borderRadius="var(--radius-sm)"
+          color="var(--text-secondary)"
+          cursor="pointer"
+          onClick={toggleSidebar}
+          title="Toggle sidebar"
+          transition="all 0.12s ease"
+          _hover={{
+            bg: "var(--bg-muted)",
+            color: "var(--text)",
+          }}
+        >
+          <PanelLeft size={16} strokeWidth={1.8} />
+        </Flex>
+
+        <Flex gap="8px" align="center" fontSize="13px">
+          <Text color="var(--text-secondary)" fontWeight="500">
+            {selectedGroup?.name || "Groups"}
+          </Text>
+          <Text color="var(--text-faint)" fontWeight="400">
+            /
+          </Text>
+          <Text fontWeight="600" color="var(--text)">
+            {currentTitle}
+          </Text>
+        </Flex>
       </Flex>
 
       {session?.user && (

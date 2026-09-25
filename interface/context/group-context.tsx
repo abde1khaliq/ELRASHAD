@@ -21,6 +21,9 @@ interface GroupContextValue {
   isLoadingGroups: boolean;
   setIsLoadingGroups: Dispatch<SetStateAction<boolean>>;
   refreshGroups: () => Promise<void>;
+  isSidebarCollapsed: boolean;
+  setIsSidebarCollapsed: Dispatch<SetStateAction<boolean>>;
+  toggleSidebar: () => void;
 }
 
 const GroupContext = createContext<GroupContextValue | undefined>(undefined);
@@ -29,6 +32,11 @@ export function GroupProvider({ children }: { children: ReactNode }) {
   const [groups, setGroups] = useState<Group[]>([]);
   const [selectedGroup, setSelectedGroup] = useState<Group | null>(null);
   const [isLoadingGroups, setIsLoadingGroups] = useState(true);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
+  const toggleSidebar = useCallback(() => {
+    setIsSidebarCollapsed((prev) => !prev);
+  }, []);
 
   const fetchGroups = useCallback(async () => {
     setIsLoadingGroups(true);
@@ -84,6 +92,9 @@ export function GroupProvider({ children }: { children: ReactNode }) {
         isLoadingGroups,
         setIsLoadingGroups,
         refreshGroups: fetchGroups,
+        isSidebarCollapsed,
+        setIsSidebarCollapsed,
+        toggleSidebar,
       }}
     >
       {children}
