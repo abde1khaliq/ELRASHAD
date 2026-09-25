@@ -10,6 +10,6 @@ func StudentRoutes(router *gin.RouterGroup, queries *sqlc.Queries) {
 	students := router.Group("/students")
 	students.Use(middleware.RequireAuth(queries))
 	{
-		students.GET("/")
+		students.GET("")
 	}
 }

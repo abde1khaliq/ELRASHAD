@@ -1,14 +1,21 @@
 "use client";
 
-import { Box, Flex, Text } from "@chakra-ui/react";
+import { Box, Flex, Spinner, Text } from "@chakra-ui/react";
 import { Plus, Settings } from "lucide-react";
+import { useGroup } from "@/context/group-context";
 
-const classList = [
-  { color: "oklch(0.55 0.16 264)", label: "Tuesday Group", active: true },
-  { color: "var(--ok)", label: "Monday Group", active: false },
+const GROUP_COLORS = [
+  "oklch(0.55 0.16 264)",
+  "var(--ok)",
+  "var(--accent)",
+  "var(--warn)",
+  "oklch(0.65 0.2 140)",
 ];
 
 export default function Sidebar() {
+  const { groups, selectedGroup, setSelectedGroup, isLoadingGroups } =
+    useGroup();
+
   return (
     <Box
       as="aside"
@@ -86,37 +93,59 @@ export default function Sidebar() {
         >
           Groups
         </Text>
-        <Flex direction="column" gap="2px">
-          {classList.map(({ color, label, active }) => (
-            <Flex
-              key={label}
-              h="32px"
-              px="12px"
-              align="center"
-              gap="10px"
-              borderRadius="var(--radius)"
-              bg={active ? "var(--bg-muted)" : "transparent"}
-              fontWeight={active ? "600" : "500"}
-              fontSize="12.5px"
-              color={active ? "var(--text)" : "var(--text-secondary)"}
-              cursor="pointer"
-              transition="all 0.12s ease"
-              _hover={{
-                bg: "var(--bg-muted)",
-                color: "var(--text)",
-              }}
-            >
-              <Box
-                w="8px"
-                h="8px"
-                borderRadius="2px"
-                bg={color}
-                flexShrink={0}
-              />
-              <Text truncate>{label}</Text>
-            </Flex>
-          ))}
-        </Flex>
+
+        {isLoadingGroups ? (
+          <Flex align="center" justify="center" py="20px">
+            <Spinner size="sm" color="var(--accent)" />
+          </Flex>
+        ) : groups.length === 0 ? (
+          <Box px="12px" py="10px">
+            <Text fontSize="12px" color="var(--text-muted)">
+              No groups found
+            </Text>
+          </Box>
+        ) : (
+          <Flex direction="column" gap="2px">
+            {groups.map((group, index) => {
+              const active = selectedGroup?.id === group.id;
+              const color = GROUP_COLORS[index % GROUP_COLORS.length];
+              return (
+                <Flex
+                  key={group.id}
+                  as="button"
+                  h="32px"
+                  w="100%"
+                  px="12px"
+                  align="center"
+                  gap="10px"
+                  borderRadius="var(--radius)"
+                  bg={active ? "var(--bg-muted)" : "transparent"}
+                  fontWeight={active ? "600" : "500"}
+                  fontSize="12.5px"
+                  color={active ? "var(--text)" : "var(--text-secondary)"}
+                  cursor="pointer"
+                  transition="all 0.12s ease"
+                  onClick={() => setSelectedGroup(group)}
+                  _hover={{
+                    bg: "var(--bg-muted)",
+                    color: "var(--text)",
+                  }}
+                >
+                  <Box
+                    w="8px"
+                    h="8px"
+                    borderRadius="2px"
+                    bg={color}
+                    flexShrink={0}
+                  />
+                  <Text truncate textAlign="left">
+                    {group.name}
+                  </Text>
+                </Flex>
+              );
+            })}
+          </Flex>
+        )}
       </Box>
 
       {/* Footer / Settings */}

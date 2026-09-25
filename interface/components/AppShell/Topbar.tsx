@@ -5,6 +5,7 @@ import { Flex, Text, Button, Spinner } from "@chakra-ui/react";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { LogOut, User } from "lucide-react";
+import { useGroup } from "@/context/group-context";
 
 const pageTitles: Record<string, string> = {
   "/": "Dashboard",
@@ -14,6 +15,7 @@ const pageTitles: Record<string, string> = {
 export default function Topbar() {
   const pathname = usePathname();
   const { data: session } = useSession();
+  const { selectedGroup } = useGroup();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const currentTitle = pageTitles[pathname] || "Dashboard";
 
@@ -37,7 +39,7 @@ export default function Topbar() {
     >
       <Flex gap="8px" align="center" fontSize="13px">
         <Text color="var(--text-secondary)" fontWeight="500">
-          Tuesday Group
+          {selectedGroup?.name || "Groups"}
         </Text>
         <Text color="var(--text-faint)" fontWeight="400">
           /

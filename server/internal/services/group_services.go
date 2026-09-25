@@ -12,6 +12,7 @@ func GetAllGroups(queries *sqlc.Queries) gin.HandlerFunc {
 		groups, err := queries.GetAllGroups(ctx.Request.Context())
 		if err != nil {
 			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "could not retrieve groups"})
+			return
 		}
 
 		ctx.JSON(http.StatusOK, groups)

@@ -3,6 +3,7 @@
 import { Box, Flex, Grid, GridItem, Image, Text } from "@chakra-ui/react";
 import { Ellipsis } from "lucide-react";
 import { Student } from "@/types/student";
+import { DEFAULT_PROFILE_PICTURE } from "@/lib/constants";
 
 interface StudentTableProps {
   students: Student[];
@@ -18,10 +19,10 @@ export default function StudentTable({ students }: StudentTableProps) {
       shadow="var(--shadow-sm)"
     >
       <Box overflowX="auto">
-        <Box minW="960px">
+        <Box minW="720px">
           {/* Table Header */}
           <Grid
-            templateColumns="40px minmax(260px, 2fr) 100px 48px"
+            templateColumns="40px minmax(260px, 2fr) 120px 48px"
             bg="var(--bg-subtle)"
             minH="36px"
             borderBottom="1px solid var(--border)"
@@ -33,11 +34,7 @@ export default function StudentTable({ students }: StudentTableProps) {
             {[
               "#",
               "Student",
-              "CODE",
-              // "Today",
-              // "Attendance",
-              // "Homework",
-              // "Quizzes",
+              "ID",
               "",
             ].map((h, i) => (
               <GridItem
@@ -46,7 +43,7 @@ export default function StudentTable({ students }: StudentTableProps) {
                 display="flex"
                 alignItems="center"
                 px="12px"
-                borderRight={i < 7 ? "1px solid var(--grid-line)" : "0"}
+                borderRight={i < 2 ? "1px solid var(--grid-line)" : "0"}
               >
                 {h}
               </GridItem>
@@ -56,13 +53,13 @@ export default function StudentTable({ students }: StudentTableProps) {
           {/* Table Rows */}
           {students.length === 0 ? (
             <Box py="40px" textAlign="center" color="var(--text-muted)">
-              <Text fontSize="14px">No students match the selected filter.</Text>
+              <Text fontSize="14px">No students in this group yet.</Text>
             </Box>
           ) : (
             students.map((student, index) => (
               <Grid
-                key={student.code}
-                templateColumns="40px minmax(260px, 2fr) 100px 48px"
+                key={student.id}
+                templateColumns="40px minmax(260px, 2fr) 120px 48px"
                 minH="50px"
                 borderBottom={
                   index < students.length - 1
@@ -96,8 +93,8 @@ export default function StudentTable({ students }: StudentTableProps) {
                 >
                   <Flex align="center" gap="10px">
                     <Image
-                      src={student.image}
-                      alt={student.name}
+                      src={DEFAULT_PROFILE_PICTURE}
+                      alt={student.username}
                       w="26px"
                       h="26px"
                       borderRadius="50%"
@@ -113,16 +110,13 @@ export default function StudentTable({ students }: StudentTableProps) {
                         fontSize="13px"
                         lineHeight="1.2"
                       >
-                        {student.name}
-                      </Text>
-                      <Text color="var(--text-muted)" fontSize="11px" mt="2px">
-                        {student.number}
+                        {student.username}
                       </Text>
                     </Box>
                   </Flex>
                 </GridItem>
 
-                {/* Student Code */}
+                {/* Student Code / ID */}
                 <GridItem
                   h="100%"
                   borderRight="1px solid var(--grid-line)"
@@ -133,74 +127,8 @@ export default function StudentTable({ students }: StudentTableProps) {
                   color="var(--text-muted)"
                   fontSize="12px"
                 >
-                  {student.code}
+                  STU-{String(student.id).padStart(4, "0")}
                 </GridItem>
-{/* 
-                <GridItem
-                  h="100%"
-                  borderRight="1px solid var(--grid-line)"
-                  px="12px"
-                  display="flex"
-                  alignItems="center"
-                >
-                  <StatusBadge status={student.today} />
-                </GridItem>
-
-                <GridItem
-                  h="100%"
-                  borderRight="1px solid var(--grid-line)"
-                  px="12px"
-                  display="flex"
-                  alignItems="center"
-                >
-                  <ProgressBar value={student.attendance} type="attendance" />
-                </GridItem>
-
-                <GridItem
-                  h="100%"
-                  borderRight="1px solid var(--grid-line)"
-                  px="12px"
-                  display="flex"
-                  alignItems="center"
-                >
-                  <ProgressBar value={student.homework} type="work" />
-                </GridItem>
-
-                <GridItem
-                  h="100%"
-                  borderRight="1px solid var(--grid-line)"
-                  px="12px"
-                  display="flex"
-                  flexDirection="column"
-                  justifyContent="center"
-                  py="6px"
-                >
-                  <Box mb="4px">
-                    <ProgressBar value={student.quizzes} type="work" />
-                  </Box>
-                  <Flex
-                    gap="8px"
-                    color="var(--text-secondary)"
-                    fontFamily="var(--font-mono)"
-                    fontSize="11px"
-                    align="center"
-                  >
-                    <Text
-                      fontWeight="700"
-                      color={
-                        student.grade === "A" || student.grade === "B+"
-                          ? "var(--ok-text)"
-                          : student.grade === "D"
-                            ? "var(--warn-text)"
-                            : "var(--bad-text)"
-                      }
-                    >
-                      {student.grade}
-                    </Text>
-                    <Text color="var(--text-faint)">·</Text>
-                    <Text>{student.overall}% overall</Text>
-                  </Flex>
-                </GridItem> */}
 
                 {/* Actions */}
                 <GridItem display="flex" justifyContent="center">

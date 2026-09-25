@@ -1,6 +1,7 @@
 export interface Student {
-  name: string;
-  code: string;
-  image: string;
-  number: string;
+  id: number;
+  username: string;
+  created_at?: string;
+  updated_at?: string;
+  group_id: number;
 }

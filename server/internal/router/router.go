@@ -1,6 +1,8 @@
 package router
 
 import (
+	"time"
+
 	"github.com/abde1khaliq/elrashad/internal/api"
 	"github.com/abde1khaliq/elrashad/internal/database/sqlc"
 	"github.com/gin-contrib/cors"
@@ -8,12 +10,25 @@ import (
 )
 
 func Setup(queries *sqlc.Queries) *gin.Engine {
-
-	config := cors.DefaultConfig()
-	config.AllowOrigins = []string{"http://localhost:3000"}
-	config.AllowMethods = []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
-	config.AllowHeaders = []string{"Origin", "Content-Type", "Accept", "Authorization"}
-	config.AllowCredentials = true
+	config := cors.Config{
+		AllowOriginFunc: func(origin string) bool {
+			return true
+		},
+		AllowMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"},
+		AllowHeaders: []string{
+			"Origin",
+			"Content-Type",
+			"Content-Length",
+			"Accept",
+			"Accept-Encoding",
+			"Authorization",
+			"X-Requested-With",
+			"X-CSRF-Token",
+		},
+		ExposeHeaders:    []string{"Content-Length", "Authorization"},
+		AllowCredentials: true,
+		MaxAge:           12 * time.Hour,
+	}
 
 	router := gin.Default()
 

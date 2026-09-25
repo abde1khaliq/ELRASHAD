@@ -19,6 +19,7 @@ func GetGroupStudents(queries *sqlc.Queries) gin.HandlerFunc {
 		students, err := queries.GetStudentsByGroupId(ctx.Request.Context(), groupId)
 		if err != nil {
 			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "could not retrieve group students"})
+			return
 		}
 
 		ctx.JSON(http.StatusOK, students)
