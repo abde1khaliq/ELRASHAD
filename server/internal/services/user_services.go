@@ -22,7 +22,7 @@ type loginRequest struct {
 	Password string `json:"password" validate:"required,min=8"`
 }
 
-func RegisterUser(queries *sqlc.Queries) gin.HandlerFunc {
+func RegisterUser(queries sqlc.Querier) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		var form registerRequest
 		if err := ctx.ShouldBindJSON(&form); err != nil {
@@ -55,7 +55,7 @@ func RegisterUser(queries *sqlc.Queries) gin.HandlerFunc {
 	}
 }
 
-func LoginUser(queries *sqlc.Queries) gin.HandlerFunc {
+func LoginUser(queries sqlc.Querier) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		var form loginRequest
 
@@ -65,6 +65,10 @@ func LoginUser(queries *sqlc.Queries) gin.HandlerFunc {
 		}
 
 		user, err := queries.GetUserByEmail(ctx.Request.Context(), form.Email)
+		if err != nil {
+			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "invalid credentials"})
+			return
+		}
 
 		if !security.CheckPassword(form.Password, user.PasswordHash) {
 			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "invalid credentials"})

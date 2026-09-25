@@ -11,7 +11,7 @@ type createGroupRequest struct {
 	Name string `json:"name" binding:"required"`
 }
 
-func GetAllGroups(queries *sqlc.Queries) gin.HandlerFunc {
+func GetAllGroups(queries sqlc.Querier) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		groups, err := queries.GetAllGroups(ctx.Request.Context())
 		if err != nil {
@@ -23,7 +23,7 @@ func GetAllGroups(queries *sqlc.Queries) gin.HandlerFunc {
 	}
 }
 
-func CreateGroup(queries *sqlc.Queries) gin.HandlerFunc {
+func CreateGroup(queries sqlc.Querier) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		var form createGroupRequest
 		if err := ctx.ShouldBindJSON(&form); err != nil {

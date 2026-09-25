@@ -15,7 +15,7 @@ type createStudentRequest struct {
 	Code     *int32 `json:"code"`
 }
 
-func GetGroupStudents(queries *sqlc.Queries) gin.HandlerFunc {
+func GetGroupStudents(queries sqlc.Querier) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		UnparsedGroupID, err := strconv.ParseInt(ctx.Param("id"), 10, 32)
 		if err != nil {
@@ -33,7 +33,7 @@ func GetGroupStudents(queries *sqlc.Queries) gin.HandlerFunc {
 	}
 }
 
-func CreateStudent(queries *sqlc.Queries) gin.HandlerFunc {
+func CreateStudent(queries sqlc.Querier) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		var form createStudentRequest
 		if err := ctx.ShouldBindJSON(&form); err != nil {
