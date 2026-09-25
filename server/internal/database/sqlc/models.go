@@ -21,6 +21,7 @@ type Student struct {
 	CreatedAt pgtype.Timestamp `json:"created_at"`
 	UpdatedAt pgtype.Timestamp `json:"updated_at"`
 	GroupID   int32            `json:"group_id"`
+	Code      pgtype.Int4      `json:"code"`
 }
 
 type User struct {

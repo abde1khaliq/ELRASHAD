@@ -10,7 +10,7 @@ import (
 
 type Querier interface {
 	CreateGroup(ctx context.Context, name string) (Group, error)
-	CreateStudent(ctx context.Context, username string) (Student, error)
+	CreateStudent(ctx context.Context, arg CreateStudentParams) (Student, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	GetAllGroups(ctx context.Context) ([]Group, error)
 	GetStudentsByGroupId(ctx context.Context, groupID int32) ([]Student, error)

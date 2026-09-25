@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { Box, Flex, Spinner, Text } from "@chakra-ui/react";
 import PageHeader from "@/components/shared/PageHeader";
 import StudentTable from "@/components/dashboard/StudentTable";
+import AddStudentModal from "@/components/modals/AddStudentModal";
 import { useGroup } from "@/context/group-context";
 import { clientProxy } from "@/lib/client-proxy";
 import { Student } from "@/types/student";
@@ -15,6 +16,7 @@ export default function DashboardPage() {
     id: number;
     students: Student[];
   } | null>(null);
+  const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
 
   const isCurrentGroupLoaded =
     selectedGroup !== null && fetchedGroup?.id === selectedGroup.id;
@@ -79,7 +81,7 @@ export default function DashboardPage() {
             label: "Add student",
             icon: Plus,
             primary: true,
-            onClick: () => console.log("Add student triggered"),
+            onClick: () => setIsAddStudentOpen(true),
           },
         ]}
       />
@@ -92,6 +94,19 @@ export default function DashboardPage() {
       ) : (
         <StudentTable students={students} />
       )}
+
+      <AddStudentModal
+        isOpen={isAddStudentOpen}
+        onClose={() => setIsAddStudentOpen(false)}
+        group={selectedGroup}
+        onStudentAdded={(newStudent) => {
+          setFetchedGroup((prev) =>
+            prev && prev.id === selectedGroup.id
+              ? { ...prev, students: [...prev.students, newStudent] }
+              : { id: selectedGroup.id, students: [newStudent] }
+          );
+        }}
+      />
     </>
   );
 }

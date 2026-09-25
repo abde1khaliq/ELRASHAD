@@ -7,16 +7,24 @@ package sqlc
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createStudent = `-- name: CreateStudent :one
-INSERT INTO students (username)
-VALUES ($1)
-RETURNING id, username, created_at, updated_at, group_id
+INSERT INTO students (username, group_id, code)
+VALUES ($1, $2, $3)
+RETURNING id, username, created_at, updated_at, group_id, code
 `
 
-func (q *Queries) CreateStudent(ctx context.Context, username string) (Student, error) {
-	row := q.db.QueryRow(ctx, createStudent, username)
+type CreateStudentParams struct {
+	Username string      `json:"username"`
+	GroupID  int32       `json:"group_id"`
+	Code     pgtype.Int4 `json:"code"`
+}
+
+func (q *Queries) CreateStudent(ctx context.Context, arg CreateStudentParams) (Student, error) {
+	row := q.db.QueryRow(ctx, createStudent, arg.Username, arg.GroupID, arg.Code)
 	var i Student
 	err := row.Scan(
 		&i.ID,
@@ -24,12 +32,13 @@ func (q *Queries) CreateStudent(ctx context.Context, username string) (Student, 
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.GroupID,
+		&i.Code,
 	)
 	return i, err
 }
 
 const getStudentsByGroupId = `-- name: GetStudentsByGroupId :many
-SELECT id, username, created_at, updated_at, group_id FROM students WHERE group_id = $1
+SELECT id, username, created_at, updated_at, group_id, code FROM students WHERE group_id = $1 ORDER BY id ASC
 `
 
 func (q *Queries) GetStudentsByGroupId(ctx context.Context, groupID int32) ([]Student, error) {
@@ -47,6 +56,7 @@ func (q *Queries) GetStudentsByGroupId(ctx context.Context, groupID int32) ([]St
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.GroupID,
+			&i.Code,
 		); err != nil {
 			return nil, err
 		}

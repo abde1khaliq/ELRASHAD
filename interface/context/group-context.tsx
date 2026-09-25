@@ -7,17 +7,19 @@ import {
   useEffect,
   useCallback,
   ReactNode,
+  Dispatch,
+  SetStateAction,
 } from "react";
 import { Group } from "@/types/group";
 import { clientProxy } from "@/lib/client-proxy";
 
 interface GroupContextValue {
   groups: Group[];
-  setGroups: (groups: Group[]) => void;
+  setGroups: Dispatch<SetStateAction<Group[]>>;
   selectedGroup: Group | null;
-  setSelectedGroup: (group: Group | null) => void;
+  setSelectedGroup: Dispatch<SetStateAction<Group | null>>;
   isLoadingGroups: boolean;
-  setIsLoadingGroups: (loading: boolean) => void;
+  setIsLoadingGroups: Dispatch<SetStateAction<boolean>>;
   refreshGroups: () => Promise<void>;
 }
 

@@ -34,7 +34,7 @@ export default function StudentTable({ students }: StudentTableProps) {
             {[
               "#",
               "Student",
-              "ID",
+              "CODE",
               "",
             ].map((h, i) => (
               <GridItem
@@ -56,105 +56,110 @@ export default function StudentTable({ students }: StudentTableProps) {
               <Text fontSize="14px">No students in this group yet.</Text>
             </Box>
           ) : (
-            students.map((student, index) => (
-              <Grid
-                key={student.id}
-                templateColumns="40px minmax(260px, 2fr) 120px 48px"
-                minH="50px"
-                borderBottom={
-                  index < students.length - 1
-                    ? "1px solid var(--grid-line)"
-                    : "0"
-                }
-                alignItems="center"
-                transition="background 0.08s ease"
-                _hover={{
-                  bg: "var(--bg-subtle)",
-                }}
-              >
-                {/* Index */}
-                <GridItem
-                  px="12px"
-                  color="var(--text-muted)"
-                  fontSize="12px"
-                  fontFamily="var(--font-mono)"
-                >
-                  {index + 1}
-                </GridItem>
+            students.map((student, index) => {
+              const displayCode =
+                student.code != null ? String(student.code) : "—";
 
-                {/* Student Info */}
-                <GridItem
-                  h="100%"
-                  borderLeft="1px solid var(--grid-line)"
-                  borderRight="1px solid var(--grid-line)"
-                  px="12px"
-                  display="flex"
+              return (
+                <Grid
+                  key={student.id}
+                  templateColumns="40px minmax(260px, 2fr) 120px 48px"
+                  minH="50px"
+                  borderBottom={
+                    index < students.length - 1
+                      ? "1px solid var(--grid-line)"
+                      : "0"
+                  }
                   alignItems="center"
+                  transition="background 0.08s ease"
+                  _hover={{
+                    bg: "var(--bg-subtle)",
+                  }}
                 >
-                  <Flex align="center" gap="10px">
-                    <Image
-                      src={DEFAULT_PROFILE_PICTURE}
-                      alt={student.username}
+                  {/* Index */}
+                  <GridItem
+                    px="12px"
+                    color="var(--text-muted)"
+                    fontSize="12px"
+                    fontFamily="var(--font-mono)"
+                  >
+                    {index + 1}
+                  </GridItem>
+
+                  {/* Student Info */}
+                  <GridItem
+                    h="100%"
+                    borderLeft="1px solid var(--grid-line)"
+                    borderRight="1px solid var(--grid-line)"
+                    px="12px"
+                    display="flex"
+                    alignItems="center"
+                  >
+                    <Flex align="center" gap="10px">
+                      <Image
+                        src={DEFAULT_PROFILE_PICTURE}
+                        alt={student.username}
+                        w="26px"
+                        h="26px"
+                        borderRadius="50%"
+                        objectFit="cover"
+                        border="1px solid var(--border)"
+                        shadow="0 1px 2px rgba(0,0,0,0.06)"
+                        flexShrink={0}
+                      />
+                      <Box>
+                        <Text
+                          fontWeight="600"
+                          color="var(--text)"
+                          fontSize="13px"
+                          lineHeight="1.2"
+                        >
+                          {student.username}
+                        </Text>
+                      </Box>
+                    </Flex>
+                  </GridItem>
+
+                  {/* Student Code */}
+                  <GridItem
+                    h="100%"
+                    borderRight="1px solid var(--grid-line)"
+                    px="12px"
+                    display="flex"
+                    alignItems="center"
+                    fontFamily="var(--font-mono)"
+                    color={student.code != null ? "var(--text)" : "var(--text-muted)"}
+                    fontSize="12px"
+                  >
+                    {displayCode}
+                  </GridItem>
+
+                  {/* Actions */}
+                  <GridItem display="flex" justifyContent="center">
+                    <Flex
+                      as="button"
                       w="26px"
                       h="26px"
-                      borderRadius="50%"
-                      objectFit="cover"
-                      border="1px solid var(--border)"
-                      shadow="0 1px 2px rgba(0,0,0,0.06)"
-                      flexShrink={0}
-                    />
-                    <Box>
-                      <Text
-                        fontWeight="600"
-                        color="var(--text)"
-                        fontSize="13px"
-                        lineHeight="1.2"
-                      >
-                        {student.username}
-                      </Text>
-                    </Box>
-                  </Flex>
-                </GridItem>
-
-                {/* Student Code / ID */}
-                <GridItem
-                  h="100%"
-                  borderRight="1px solid var(--grid-line)"
-                  px="12px"
-                  display="flex"
-                  alignItems="center"
-                  fontFamily="var(--font-mono)"
-                  color="var(--text-muted)"
-                  fontSize="12px"
-                >
-                  STU-{String(student.id).padStart(4, "0")}
-                </GridItem>
-
-                {/* Actions */}
-                <GridItem display="flex" justifyContent="center">
-                  <Flex
-                    as="button"
-                    w="26px"
-                    h="26px"
-                    align="center"
-                    justify="center"
-                    border="1px solid var(--border-strong)"
-                    borderRadius="var(--radius-sm)"
-                    color="var(--text-muted)"
-                    bg="var(--panel)"
-                    cursor="pointer"
-                    transition="all 0.12s ease"
-                    _hover={{
-                      bg: "var(--bg-muted)",
-                      color: "var(--text)",
-                      borderColor: "var(--border-strong)",
-                    }}
-                  >
-                    <Ellipsis size={14} />
-                  </Flex>
-                </GridItem>
-              </Grid>
-            ))
+                      align="center"
+                      justify="center"
+                      border="1px solid var(--border-strong)"
+                      borderRadius="var(--radius-sm)"
+                      color="var(--text-muted)"
+                      bg="var(--panel)"
+                      cursor="pointer"
+                      transition="all 0.12s ease"
+                      _hover={{
+                        bg: "var(--bg-muted)",
+                        color: "var(--text)",
+                        borderColor: "var(--border-strong)",
+                      }}
+                    >
+                      <Ellipsis size={14} />
+                    </Flex>
+                  </GridItem>
+                </Grid>
+              );
+            })
           )}
         </Box>
       </Box>
