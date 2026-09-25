@@ -12,6 +12,6 @@ func GroupRoutes(router *gin.RouterGroup, queries *sqlc.Queries) {
 	groups.Use(middleware.RequireAuth(queries))
 	{
 		groups.GET("/", services.GetAllGroups(queries))
-		groups.GET("/{id}/students", services.GetGroupStudents(queries))
+		groups.GET("/:id/students", services.GetGroupStudents(queries))
 	}
 }
