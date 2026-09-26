@@ -17,12 +17,15 @@ type Querier interface {
 	GetAllGroups(ctx context.Context) ([]Group, error)
 	GetAllLectures(ctx context.Context, groupID int32) ([]Lecture, error)
 	GetLectureById(ctx context.Context, id int32) (Lecture, error)
+	GetStudentById(ctx context.Context, id int32) (Student, error)
 	GetStudentLectureRecordsByLectureId(ctx context.Context, lectureID int32) ([]StudentLectureRecord, error)
 	GetStudentRecordByLectureAndStudent(ctx context.Context, arg GetStudentRecordByLectureAndStudentParams) (StudentLectureRecord, error)
 	GetStudentsByGroupId(ctx context.Context, groupID int32) ([]Student, error)
 	GetUserByEmail(ctx context.Context, email string) (User, error)
 	UpdateLectureQuizTotal(ctx context.Context, arg UpdateLectureQuizTotalParams) (Lecture, error)
+	UpdateStudent(ctx context.Context, arg UpdateStudentParams) (Student, error)
 	UpdateStudentLectureRecord(ctx context.Context, arg UpdateStudentLectureRecordParams) (StudentLectureRecord, error)
+	UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) (User, error)
 }
 
 var _ Querier = (*Queries)(nil)

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useGroup } from "@/context/group-context";
 import CreateGroupModal from "@/components/modals/CreateGroupModal";
+import ThemeToggle from "@/components/shared/ThemeToggle";
 
 const GROUP_COLORS = [
   "oklch(0.55 0.16 264)",
@@ -262,10 +263,11 @@ export default function Sidebar() {
           )}
         </Box>
 
-        {/* Footer / Settings */}
-        <Box p={isSidebarCollapsed ? "8px" : "12px"} borderTop="1px solid var(--border)">
+        {/* Footer / Theme & Settings */}
+        <Box p={isSidebarCollapsed ? "8px" : "12px"} borderTop="1px solid var(--border)" display="flex" flexDirection="column" gap="6px">
+          <ThemeToggle showLabel={!isSidebarCollapsed} size={isSidebarCollapsed ? "sm" : "md"} />
           <Flex
-            h="36px"
+            h="34px"
             px={isSidebarCollapsed ? "0" : "12px"}
             align="center"
             justify={isSidebarCollapsed ? "center" : "flex-start"}
@@ -273,7 +275,7 @@ export default function Sidebar() {
             borderRadius="var(--radius)"
             color="var(--text-secondary)"
             fontWeight="500"
-            fontSize="13px"
+            fontSize="12.5px"
             cursor="pointer"
             title="Settings"
             transition="all 0.12s ease"
@@ -282,7 +284,7 @@ export default function Sidebar() {
               color: "var(--text)",
             }}
           >
-            <Settings size={16} strokeWidth={1.8} />
+            <Settings size={15} strokeWidth={1.8} />
             {!isSidebarCollapsed && <Text>Settings</Text>}
           </Flex>
         </Box>

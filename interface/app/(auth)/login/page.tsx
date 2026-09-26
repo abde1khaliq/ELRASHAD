@@ -5,6 +5,7 @@ import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Box, Button, Flex, Heading, Input, Spinner, Text } from "@chakra-ui/react";
 import { LogIn } from "lucide-react";
+import Link from "next/link";
 
 function LoginForm() {
   const router = useRouter();
@@ -133,6 +134,17 @@ function LoginForm() {
               >
                 Password
               </Text>
+              <Link
+                href="/forgot-password"
+                style={{
+                  fontSize: "12px",
+                  color: "var(--accent)",
+                  fontWeight: 500,
+                  textDecoration: "none",
+                }}
+              >
+                Forgot password?
+              </Link>
             </Flex>
             <Input
               type="password"

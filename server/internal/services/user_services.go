@@ -119,3 +119,81 @@ func RefreshToken(queries sqlc.Querier) gin.HandlerFunc {
 		})
 	}
 }
+
+type forgotPasswordRequest struct {
+	Email string `json:"email" binding:"required,email"`
+}
+
+type resetPasswordRequest struct {
+	Token    string `json:"token" binding:"required"`
+	Password string `json:"password" binding:"required,min=8"`
+}
+
+func ForgotPassword(queries sqlc.Querier) gin.HandlerFunc {
+	return func(ctx *gin.Context) {
+		var form forgotPasswordRequest
+		if err := ctx.ShouldBindJSON(&form); err != nil {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "valid email is required"})
+			return
+		}
+
+		user, err := queries.GetUserByEmail(ctx.Request.Context(), form.Email)
+		if err != nil {
+			// Return 200 without exposing user non-existence
+			ctx.JSON(http.StatusOK, gin.H{
+				"message": "If the email is registered, password reset instructions have been generated",
+			})
+			return
+		}
+
+		resetToken, err := security.GeneratePasswordResetToken(user.Email)
+		if err != nil {
+			log.Printf("failed to generate reset token for %s: %v", user.Email, err)
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "could not process password reset request"})
+			return
+		}
+
+		log.Printf("password reset token generated for %s", user.Email)
+
+		ctx.JSON(http.StatusOK, gin.H{
+			"message":    "If the email is registered, password reset instructions have been generated",
+			"resetToken": resetToken,
+		})
+	}
+}
+
+func ResetPassword(queries sqlc.Querier) gin.HandlerFunc {
+	return func(ctx *gin.Context) {
+		var form resetPasswordRequest
+		if err := ctx.ShouldBindJSON(&form); err != nil {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "token and password (min 8 characters) are required"})
+			return
+		}
+
+		email, err := security.ValidatePasswordResetToken(form.Token)
+		if err != nil {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid or expired reset token"})
+			return
+		}
+
+		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(form.Password), bcrypt.DefaultCost)
+		if err != nil {
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "could not process new password"})
+			return
+		}
+
+		_, err = queries.UpdateUserPassword(ctx.Request.Context(), sqlc.UpdateUserPasswordParams{
+			Email:        email,
+			PasswordHash: string(hashedPassword),
+		})
+		if err != nil {
+			log.Printf("failed to update password for %s: %v", email, err)
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "could not update password"})
+			return
+		}
+
+		ctx.JSON(http.StatusOK, gin.H{
+			"message": "password reset successfully, you can now log in",
+		})
+	}
+}

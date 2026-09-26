@@ -15,12 +15,15 @@ type MockQuerier struct {
 	GetAllGroupsFunc                        func(ctx context.Context) ([]sqlc.Group, error)
 	GetAllLecturesFunc                      func(ctx context.Context, groupID int32) ([]sqlc.Lecture, error)
 	GetLectureByIdFunc                      func(ctx context.Context, id int32) (sqlc.Lecture, error)
+	GetStudentByIdFunc                      func(ctx context.Context, id int32) (sqlc.Student, error)
 	GetStudentLectureRecordsByLectureIdFunc func(ctx context.Context, lectureID int32) ([]sqlc.StudentLectureRecord, error)
 	GetStudentRecordByLectureAndStudentFunc func(ctx context.Context, arg sqlc.GetStudentRecordByLectureAndStudentParams) (sqlc.StudentLectureRecord, error)
 	GetStudentsByGroupIdFunc                func(ctx context.Context, groupID int32) ([]sqlc.Student, error)
 	GetUserByEmailFunc                      func(ctx context.Context, email string) (sqlc.User, error)
 	UpdateLectureQuizTotalFunc              func(ctx context.Context, arg sqlc.UpdateLectureQuizTotalParams) (sqlc.Lecture, error)
+	UpdateStudentFunc                       func(ctx context.Context, arg sqlc.UpdateStudentParams) (sqlc.Student, error)
 	UpdateStudentLectureRecordFunc          func(ctx context.Context, arg sqlc.UpdateStudentLectureRecordParams) (sqlc.StudentLectureRecord, error)
+	UpdateUserPasswordFunc                  func(ctx context.Context, arg sqlc.UpdateUserPasswordParams) (sqlc.User, error)
 }
 
 func (m *MockQuerier) CreateGroup(ctx context.Context, name string) (sqlc.Group, error) {
@@ -79,6 +82,13 @@ func (m *MockQuerier) GetLectureById(ctx context.Context, id int32) (sqlc.Lectur
 	return sqlc.Lecture{}, nil
 }
 
+func (m *MockQuerier) GetStudentById(ctx context.Context, id int32) (sqlc.Student, error) {
+	if m.GetStudentByIdFunc != nil {
+		return m.GetStudentByIdFunc(ctx, id)
+	}
+	return sqlc.Student{}, nil
+}
+
 func (m *MockQuerier) GetStudentLectureRecordsByLectureId(ctx context.Context, lectureID int32) ([]sqlc.StudentLectureRecord, error) {
 	if m.GetStudentLectureRecordsByLectureIdFunc != nil {
 		return m.GetStudentLectureRecordsByLectureIdFunc(ctx, lectureID)
@@ -114,11 +124,25 @@ func (m *MockQuerier) UpdateLectureQuizTotal(ctx context.Context, arg sqlc.Updat
 	return sqlc.Lecture{}, nil
 }
 
+func (m *MockQuerier) UpdateStudent(ctx context.Context, arg sqlc.UpdateStudentParams) (sqlc.Student, error) {
+	if m.UpdateStudentFunc != nil {
+		return m.UpdateStudentFunc(ctx, arg)
+	}
+	return sqlc.Student{}, nil
+}
+
 func (m *MockQuerier) UpdateStudentLectureRecord(ctx context.Context, arg sqlc.UpdateStudentLectureRecordParams) (sqlc.StudentLectureRecord, error) {
 	if m.UpdateStudentLectureRecordFunc != nil {
 		return m.UpdateStudentLectureRecordFunc(ctx, arg)
 	}
 	return sqlc.StudentLectureRecord{}, nil
+}
+
+func (m *MockQuerier) UpdateUserPassword(ctx context.Context, arg sqlc.UpdateUserPasswordParams) (sqlc.User, error) {
+	if m.UpdateUserPasswordFunc != nil {
+		return m.UpdateUserPasswordFunc(ctx, arg)
+	}
+	return sqlc.User{}, nil
 }
 
 var _ sqlc.Querier = (*MockQuerier)(nil)

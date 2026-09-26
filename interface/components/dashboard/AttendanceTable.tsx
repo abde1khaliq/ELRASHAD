@@ -504,7 +504,7 @@ export default function AttendanceTable({
                         title = "Absent";
                       } else if (record.status === "Excused") {
                         bg = "var(--info-soft)";
-                        color = "var(--text-secondary)";
+                        color = "var(--info-text)";
                         letter = "E";
                         title = "Excused";
                       }

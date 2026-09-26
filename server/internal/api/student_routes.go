@@ -13,5 +13,7 @@ func StudentRoutes(router *gin.RouterGroup, queries *sqlc.Queries) {
 	{
 		students.POST("", services.CreateStudent(queries))
 		students.POST("/", services.CreateStudent(queries))
+		students.PUT("/:id", services.UpdateStudent(queries))
+		students.PATCH("/:id", services.UpdateStudent(queries))
 	}
 }

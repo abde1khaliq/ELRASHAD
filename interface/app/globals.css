@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  /* Neutrals — cool gray, subtly tinted */
+  /* Neutrals — Light Mode */
   --bg: #ffffff;
   --bg-subtle: #fafafa;
   --bg-muted: #f4f4f5;
-  --bg-hover: #f4f4f5;
+  --bg-hover: #f0f0f2;
   --panel: #ffffff;
   --border: #ececee;
   --border-strong: #d9d9dc;
@@ -16,30 +16,35 @@
   --text-muted: #86868c;
   --text-faint: #b4b4ba;
 
-  /* Accent — muted indigo */
+  /* Accent — Indigo */
   --accent: oklch(0.52 0.15 262);
   --accent-hover: oklch(0.46 0.16 262);
-  --accent-soft: oklch(0.96 0.03 262);
-  --accent-border: oklch(0.86 0.06 262);
+  --accent-soft: rgba(99, 102, 241, 0.08);
+  --accent-border: rgba(99, 102, 241, 0.25);
   --accent-text: oklch(0.42 0.15 262);
 
   /* Status */
   --ok: oklch(0.62 0.13 155);
-  --ok-soft: oklch(0.96 0.04 155);
-  --ok-text: oklch(0.42 0.11 155);
+  --ok-soft: rgba(34, 197, 94, 0.10);
+  --ok-border: rgba(34, 197, 94, 0.25);
+  --ok-text: oklch(0.38 0.12 155);
 
   --warn: oklch(0.72 0.13 75);
-  --warn-soft: oklch(0.97 0.05 80);
-  --warn-text: oklch(0.48 0.13 65);
+  --warn-soft: rgba(245, 158, 11, 0.10);
+  --warn-border: rgba(245, 158, 11, 0.25);
+  --warn-text: oklch(0.44 0.13 65);
 
   --bad: oklch(0.58 0.17 25);
-  --bad-soft: oklch(0.96 0.04 25);
+  --bad-soft: rgba(239, 68, 68, 0.10);
+  --bad-border: rgba(239, 68, 68, 0.25);
   --bad-text: oklch(0.45 0.15 25);
 
   --info: oklch(0.6 0.1 230);
-  --info-soft: oklch(0.96 0.03 230);
+  --info-soft: rgba(59, 130, 246, 0.10);
+  --info-border: rgba(59, 130, 246, 0.25);
+  --info-text: oklch(0.45 0.12 230);
 
-  /* Type */
+  /* Type & Layout */
   --font-sans: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
@@ -56,8 +61,64 @@
   --shadow-lg: 0 8px 24px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
 }
 
+/* Dark Mode Theme Tokens */
+.dark,
+[data-theme="dark"],
+html.dark {
+  --bg: #0d0f14;
+  --bg-subtle: #13161f;
+  --bg-muted: #1c202c;
+  --bg-hover: #242938;
+  --panel: #13161f;
+  --border: #232838;
+  --border-strong: #333a4f;
+  --grid-line: #1c202d;
+
+  --text: #f3f4f8;
+  --text-secondary: #9da3b4;
+  --text-muted: #6a7187;
+  --text-faint: #43485c;
+
+  /* Accent — Vibrant indigo in dark mode */
+  --accent: oklch(0.64 0.17 262);
+  --accent-hover: oklch(0.70 0.18 262);
+  --accent-soft: rgba(99, 102, 241, 0.18);
+  --accent-border: rgba(99, 102, 241, 0.35);
+  --accent-text: oklch(0.85 0.11 262);
+
+  /* Status Tokens — Crisp, Glowing, High-contrast in Dark Mode */
+  --ok: oklch(0.74 0.16 150);
+  --ok-soft: rgba(16, 185, 129, 0.16);
+  --ok-border: rgba(52, 211, 153, 0.32);
+  --ok-text: #4ade80;
+
+  --warn: oklch(0.80 0.15 75);
+  --warn-soft: rgba(245, 158, 11, 0.16);
+  --warn-border: rgba(251, 191, 36, 0.32);
+  --warn-text: #fbbf24;
+
+  --bad: oklch(0.72 0.18 25);
+  --bad-soft: rgba(239, 68, 68, 0.16);
+  --bad-border: rgba(248, 113, 113, 0.32);
+  --bad-text: #f87171;
+
+  --info: oklch(0.74 0.13 230);
+  --info-soft: rgba(59, 130, 246, 0.16);
+  --info-border: rgba(96, 165, 250, 0.32);
+  --info-text: #60a5fa;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.35);
+  --shadow: 0 2px 4px rgba(0,0,0,0.45), 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-lg: 0 10px 28px rgba(0,0,0,0.6), 0 2px 8px rgba(0,0,0,0.4);
+}
+
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
 body {
   font-family: var(--font-sans);
   color: var(--text);
@@ -66,12 +127,46 @@ body {
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
+
 button { font-family: inherit; font-size: inherit; cursor: pointer; border: 0; background: none; color: inherit; padding: 0; }
 input, select { font-family: inherit; font-size: inherit; color: inherit; }
+
+/* Smooth Global Element Transitions */
+header, aside, main, div, input, select {
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.15s ease;
+}
 
 .app {
   display: grid;
   grid-template-columns: var(--sidebar-w) 1fr;
   min-height: 100vh;
+}
+
+/* Theme Toggle Animations */
+@keyframes theme-sun-ray {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.1); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes theme-moon-orbit {
+  0% { transform: scale(0.8) rotate(-20deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.theme-toggle-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-toggle-btn:hover {
+  transform: scale(1.05);
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.95);
 }

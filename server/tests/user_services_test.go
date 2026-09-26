@@ -221,3 +221,123 @@ func TestRefreshToken_InvalidToken(t *testing.T) {
 		t.Fatalf("expected status 401 Unauthorized, got: %d", w.Code)
 	}
 }
+
+func TestForgotPassword_Success(t *testing.T) {
+	config.App.JWTSecret = "test-secret-key-1234567890123456"
+
+	mock := &MockQuerier{
+		GetUserByEmailFunc: func(ctx context.Context, email string) (sqlc.User, error) {
+			if email != "admin@example.com" {
+				return sqlc.User{}, errors.New("user not found")
+			}
+			return sqlc.User{
+				ID:       1,
+				Email:    email,
+				Username: "admin",
+			}, nil
+		},
+	}
+
+	router := gin.New()
+	router.POST("/forgot-password", services.ForgotPassword(mock))
+
+	payload := map[string]string{
+		"email": "admin@example.com",
+	}
+	body, _ := json.Marshal(payload)
+
+	req := httptest.NewRequest(http.MethodPost, "/forgot-password", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected status 200 OK, got: %d", w.Code)
+	}
+
+	var resp map[string]string
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("failed to decode response: %v", err)
+	}
+
+	if resp["resetToken"] == "" {
+		t.Fatal("expected resetToken in response")
+	}
+
+	// Validate reset token
+	email, err := security.ValidatePasswordResetToken(resp["resetToken"])
+	if err != nil || email != "admin@example.com" {
+		t.Fatalf("expected valid reset token for admin@example.com, got: %s, err: %v", email, err)
+	}
+}
+
+func TestResetPassword_Success(t *testing.T) {
+	config.App.JWTSecret = "test-secret-key-1234567890123456"
+
+	resetToken, err := security.GeneratePasswordResetToken("admin@example.com")
+	if err != nil {
+		t.Fatalf("failed to generate reset token: %v", err)
+	}
+
+	updatedCalled := false
+	mock := &MockQuerier{
+		UpdateUserPasswordFunc: func(ctx context.Context, arg sqlc.UpdateUserPasswordParams) (sqlc.User, error) {
+			updatedCalled = true
+			if arg.Email != "admin@example.com" {
+				t.Fatalf("expected email admin@example.com, got %s", arg.Email)
+			}
+			if !security.CheckPassword("newpassword123", arg.PasswordHash) {
+				t.Fatal("password was not hashed correctly")
+			}
+			return sqlc.User{
+				ID:           1,
+				Email:        arg.Email,
+				PasswordHash: arg.PasswordHash,
+			}, nil
+		},
+	}
+
+	router := gin.New()
+	router.POST("/reset-password", services.ResetPassword(mock))
+
+	payload := map[string]string{
+		"token":    resetToken,
+		"password": "newpassword123",
+	}
+	body, _ := json.Marshal(payload)
+
+	req := httptest.NewRequest(http.MethodPost, "/reset-password", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected status 200 OK, got: %d (body: %s)", w.Code, w.Body.String())
+	}
+	if !updatedCalled {
+		t.Fatal("expected UpdateUserPassword to be called")
+	}
+}
+
+func TestResetPassword_InvalidToken(t *testing.T) {
+	config.App.JWTSecret = "test-secret-key-1234567890123456"
+
+	mock := &MockQuerier{}
+	router := gin.New()
+	router.POST("/reset-password", services.ResetPassword(mock))
+
+	payload := map[string]string{
+		"token":    "invalid.token.here",
+		"password": "newpassword123",
+	}
+	body, _ := json.Marshal(payload)
+
+	req := httptest.NewRequest(http.MethodPost, "/reset-password", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected status 400 Bad Request, got: %d", w.Code)
+	}
+}

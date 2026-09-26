@@ -25,13 +25,15 @@ type Lecture struct {
 }
 
 type Student struct {
-	ID          int32            `json:"id"`
-	Username    string           `json:"username"`
-	CreatedAt   pgtype.Timestamp `json:"created_at"`
-	UpdatedAt   pgtype.Timestamp `json:"updated_at"`
-	GroupID     int32            `json:"group_id"`
-	Code        pgtype.Int4      `json:"code"`
-	PhoneNumber pgtype.Text      `json:"phone_number"`
+	ID           int32            `json:"id"`
+	Username     string           `json:"username"`
+	CreatedAt    pgtype.Timestamp `json:"created_at"`
+	UpdatedAt    pgtype.Timestamp `json:"updated_at"`
+	GroupID      int32            `json:"group_id"`
+	Code         pgtype.Int4      `json:"code"`
+	PhoneNumber  pgtype.Text      `json:"phone_number"`
+	ParentPhone1 pgtype.Text      `json:"parent_phone_1"`
+	ParentPhone2 pgtype.Text      `json:"parent_phone_2"`
 }
 
 type StudentLectureRecord struct {

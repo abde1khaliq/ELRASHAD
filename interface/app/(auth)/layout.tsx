@@ -1,6 +1,7 @@
 "use client";
 
 import { Box, Flex } from "@chakra-ui/react";
+import ThemeToggle from "@/components/shared/ThemeToggle";
 
 export default function AuthLayout({
   children,
@@ -17,7 +18,11 @@ export default function AuthLayout({
       fontFamily="var(--font-sans)"
       px="16px"
       py="40px"
+      position="relative"
     >
+      <Box position="fixed" top="20px" right="20px" zIndex="30">
+        <ThemeToggle size="sm" />
+      </Box>
       <Box
         w="100%"
         maxW="420px"

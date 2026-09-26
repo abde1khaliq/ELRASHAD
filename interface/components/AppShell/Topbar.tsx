@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { LogOut, User, PanelLeft } from "lucide-react";
 import { useGroup } from "@/context/group-context";
+import ThemeToggle from "@/components/shared/ThemeToggle";
 
 const pageTitles: Record<string, string> = {
   "/": "Dashboard",
@@ -71,45 +72,49 @@ export default function Topbar() {
         </Flex>
       </Flex>
 
-      {session?.user && (
-        <Flex align="center" gap="14px">
-          <Flex align="center" gap="6px" fontSize="12.5px" color="var(--text-secondary)">
-            <User size={14} color="var(--text-muted)" />
-            <Text fontWeight="500">{session.user.email}</Text>
-          </Flex>
+      <Flex align="center" gap="12px">
+        <ThemeToggle size="sm" />
 
-          <Button
-            size="xs"
-            disabled={isSigningOut}
-            onClick={handleSignOut}
-            display="flex"
-            alignItems="center"
-            gap="5px"
-            h="28px"
-            px="10px"
-            fontSize="12px"
-            fontWeight="500"
-            borderRadius="var(--radius)"
-            bg="var(--bg-muted)"
-            color="var(--text-secondary)"
-            border="1px solid var(--border)"
-            cursor={isSigningOut ? "not-allowed" : "pointer"}
-            opacity={isSigningOut ? 0.75 : 1}
-            _hover={{
-              bg: isSigningOut ? "var(--bg-muted)" : "var(--bad-soft)",
-              color: isSigningOut ? "var(--text-secondary)" : "var(--bad)",
-              borderColor: isSigningOut ? "var(--border)" : "var(--bad)",
-            }}
-          >
-            {isSigningOut ? (
-              <Spinner size="xs" color="currentColor" borderWidth="2px" />
-            ) : (
-              <LogOut size={13} />
-            )}
-            <Text>{isSigningOut ? "Signing out..." : "Sign out"}</Text>
-          </Button>
-        </Flex>
-      )}
+        {session?.user && (
+          <Flex align="center" gap="12px">
+            <Flex align="center" gap="6px" fontSize="12.5px" color="var(--text-secondary)">
+              <User size={14} color="var(--text-muted)" />
+              <Text fontWeight="500">{session.user.email}</Text>
+            </Flex>
+
+            <Button
+              size="xs"
+              disabled={isSigningOut}
+              onClick={handleSignOut}
+              display="flex"
+              alignItems="center"
+              gap="5px"
+              h="28px"
+              px="10px"
+              fontSize="12px"
+              fontWeight="500"
+              borderRadius="var(--radius)"
+              bg="var(--bg-muted)"
+              color="var(--text-secondary)"
+              border="1px solid var(--border)"
+              cursor={isSigningOut ? "not-allowed" : "pointer"}
+              opacity={isSigningOut ? 0.75 : 1}
+              _hover={{
+                bg: isSigningOut ? "var(--bg-muted)" : "var(--bad-soft)",
+                color: isSigningOut ? "var(--text-secondary)" : "var(--bad)",
+                borderColor: isSigningOut ? "var(--border)" : "var(--bad)",
+              }}
+            >
+              {isSigningOut ? (
+                <Spinner size="xs" color="currentColor" borderWidth="2px" />
+              ) : (
+                <LogOut size={13} />
+              )}
+              <Text>{isSigningOut ? "Signing out..." : "Sign out"}</Text>
+            </Button>
+          </Flex>
+        )}
+      </Flex>
     </Flex>
   );
 }

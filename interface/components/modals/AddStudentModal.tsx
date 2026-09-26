@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Box, Flex, Text, Button, Spinner, Input } from "@chakra-ui/react";
-import { X, UserPlus } from "lucide-react";
+import { X, UserPlus, Phone, Hash, User } from "lucide-react";
 import { clientProxy } from "@/lib/client-proxy";
 import { Student } from "@/types/student";
 import { Group } from "@/types/group";
@@ -23,10 +23,27 @@ export default function AddStudentModal({
   const [username, setUsername] = useState("");
   const [code, setCode] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [parentPhone1, setParentPhone1] = useState("");
+  const [parentPhone2, setParentPhone2] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
+
+  const resetForm = () => {
+    setUsername("");
+    setCode("");
+    setPhoneNumber("");
+    setParentPhone1("");
+    setParentPhone2("");
+    setError(null);
+  };
+
+  const handleClose = () => {
+    if (isSubmitting) return;
+    resetForm();
+    onClose();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,14 +73,14 @@ export default function AddStudentModal({
         group_id: group.id,
         code: parsedCode,
         phone_number: phoneNumber.trim() || undefined,
+        parent_phone_1: parentPhone1.trim() || undefined,
+        parent_phone_2: parentPhone2.trim() || undefined,
       }),
     });
 
     if (res.data) {
       onStudentAdded(res.data);
-      setUsername("");
-      setCode("");
-      setPhoneNumber("");
+      resetForm();
       setIsSubmitting(false);
       onClose();
     } else {
@@ -84,12 +101,12 @@ export default function AddStudentModal({
       backdropFilter="blur(3px)"
       p="16px"
       onClick={(e) => {
-        if (e.target === e.currentTarget && !isSubmitting) onClose();
+        if (e.target === e.currentTarget && !isSubmitting) handleClose();
       }}
     >
       <Box
         w="100%"
-        maxW="420px"
+        maxW="460px"
         bg="var(--panel)"
         borderRadius="var(--radius-lg)"
         border="1px solid var(--border)"
@@ -132,7 +149,7 @@ export default function AddStudentModal({
             borderRadius="var(--radius)"
             color="var(--text-muted)"
             cursor={isSubmitting ? "not-allowed" : "pointer"}
-            onClick={isSubmitting ? undefined : onClose}
+            onClick={handleClose}
             _hover={{
               bg: "var(--bg-muted)",
               color: "var(--text)",
@@ -158,17 +175,19 @@ export default function AddStudentModal({
             </Box>
           )}
 
-          <Box mb="14px">
-            <Text
-              as="label"
-              display="block"
-              fontSize="12px"
-              fontWeight="600"
-              color="var(--text-secondary)"
-              mb="6px"
-            >
-              Student Name <Text as="span" color="var(--bad)">*</Text>
-            </Text>
+          {/* Student Name */}
+          <Box mb="12px">
+            <Flex align="center" gap="5px" mb="5px">
+              <User size={13} color="var(--text-muted)" />
+              <Text
+                as="label"
+                fontSize="12px"
+                fontWeight="600"
+                color="var(--text-secondary)"
+              >
+                Student Name <Text as="span" color="var(--bad)">*</Text>
+              </Text>
+            </Flex>
             <Input
               type="text"
               w="100%"
@@ -194,81 +213,169 @@ export default function AddStudentModal({
             />
           </Box>
 
-          <Box mb="14px">
-            <Flex justify="space-between" align="center" mb="6px">
-              <Text
-                as="label"
-                fontSize="12px"
-                fontWeight="600"
-                color="var(--text-secondary)"
-              >
-                Student Code
-              </Text>
-              <Text fontSize="11px" color="var(--text-muted)">
-                Optional
-              </Text>
-            </Flex>
-            <Input
-              type="number"
-              w="100%"
-              h="36px"
-              px="12px"
-              borderRadius="var(--radius)"
-              borderColor="var(--border-strong)"
-              bg="var(--bg)"
-              fontSize="13px"
-              color="var(--text)"
-              placeholder="e.g. 1042"
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value);
-                if (error) setError(null);
-              }}
-              _focus={{
-                outline: "none",
-                borderColor: "var(--accent)",
-                boxShadow: "0 0 0 1px var(--accent)",
-              }}
-            />
-          </Box>
+          {/* Student Code & Phone Number in 2 columns */}
+          <Flex gap="12px" mb="12px">
+            <Box flex="1">
+              <Flex justify="space-between" align="center" mb="5px">
+                <Flex align="center" gap="5px">
+                  <Hash size={13} color="var(--text-muted)" />
+                  <Text
+                    as="label"
+                    fontSize="12px"
+                    fontWeight="600"
+                    color="var(--text-secondary)"
+                  >
+                    Code
+                  </Text>
+                </Flex>
+                <Text fontSize="10.5px" color="var(--text-muted)">
+                  Optional
+                </Text>
+              </Flex>
+              <Input
+                type="number"
+                w="100%"
+                h="36px"
+                px="12px"
+                borderRadius="var(--radius)"
+                borderColor="var(--border-strong)"
+                bg="var(--bg)"
+                fontSize="13px"
+                color="var(--text)"
+                placeholder="e.g. 1042"
+                value={code}
+                onChange={(e) => {
+                  setCode(e.target.value);
+                  if (error) setError(null);
+                }}
+                _focus={{
+                  outline: "none",
+                  borderColor: "var(--accent)",
+                  boxShadow: "0 0 0 1px var(--accent)",
+                }}
+              />
+            </Box>
 
-          <Box mb="18px">
-            <Flex justify="space-between" align="center" mb="6px">
-              <Text
-                as="label"
-                fontSize="12px"
-                fontWeight="600"
-                color="var(--text-secondary)"
-              >
-                Phone Number
-              </Text>
-              <Text fontSize="11px" color="var(--text-muted)">
-                Optional
-              </Text>
-            </Flex>
-            <Input
-              type="tel"
-              w="100%"
-              h="36px"
-              px="12px"
-              borderRadius="var(--radius)"
-              borderColor="var(--border-strong)"
-              bg="var(--bg)"
-              fontSize="13px"
-              color="var(--text)"
-              placeholder="e.g. 01021901638"
-              value={phoneNumber}
-              onChange={(e) => {
-                setPhoneNumber(e.target.value);
-                if (error) setError(null);
-              }}
-              _focus={{
-                outline: "none",
-                borderColor: "var(--accent)",
-                boxShadow: "0 0 0 1px var(--accent)",
-              }}
-            />
-          </Box>
+            <Box flex="1.2">
+              <Flex justify="space-between" align="center" mb="5px">
+                <Flex align="center" gap="5px">
+                  <Phone size={13} color="var(--text-muted)" />
+                  <Text
+                    as="label"
+                    fontSize="12px"
+                    fontWeight="600"
+                    color="var(--text-secondary)"
+                  >
+                    Phone
+                  </Text>
+                </Flex>
+                <Text fontSize="10.5px" color="var(--text-muted)">
+                  Optional
+                </Text>
+              </Flex>
+              <Input
+                type="tel"
+                w="100%"
+                h="36px"
+                px="12px"
+                borderRadius="var(--radius)"
+                borderColor="var(--border-strong)"
+                bg="var(--bg)"
+                fontSize="13px"
+                color="var(--text)"
+                placeholder="e.g. 01021901638"
+                value={phoneNumber}
+                onChange={(e) => {
+                  setPhoneNumber(e.target.value);
+                  if (error) setError(null);
+                }}
+                _focus={{
+                  outline: "none",
+                  borderColor: "var(--accent)",
+                  boxShadow: "0 0 0 1px var(--accent)",
+                }}
+              />
+            </Box>
+          </Flex>
+
+          {/* Parent Phone 1 & Parent Phone 2 in 2 columns */}
+          <Flex gap="12px" mb="18px">
+            <Box flex="1">
+              <Flex justify="space-between" align="center" mb="5px">
+                <Text
+                  as="label"
+                  fontSize="12px"
+                  fontWeight="600"
+                  color="var(--text-secondary)"
+                >
+                  Parent Phone 1
+                </Text>
+                <Text fontSize="10.5px" color="var(--text-muted)">
+                  Optional
+                </Text>
+              </Flex>
+              <Input
+                type="tel"
+                w="100%"
+                h="36px"
+                px="12px"
+                borderRadius="var(--radius)"
+                borderColor="var(--border-strong)"
+                bg="var(--bg)"
+                fontSize="13px"
+                color="var(--text)"
+                placeholder="e.g. 01011111111"
+                value={parentPhone1}
+                onChange={(e) => {
+                  setParentPhone1(e.target.value);
+                  if (error) setError(null);
+                }}
+                _focus={{
+                  outline: "none",
+                  borderColor: "var(--accent)",
+                  boxShadow: "0 0 0 1px var(--accent)",
+                }}
+              />
+            </Box>
+
+            <Box flex="1">
+              <Flex justify="space-between" align="center" mb="5px">
+                <Text
+                  as="label"
+                  fontSize="12px"
+                  fontWeight="600"
+                  color="var(--text-secondary)"
+                >
+                  Parent Phone 2
+                </Text>
+                <Text fontSize="10.5px" color="var(--text-muted)">
+                  Optional
+                </Text>
+              </Flex>
+              <Input
+                type="tel"
+                w="100%"
+                h="36px"
+                px="12px"
+                borderRadius="var(--radius)"
+                borderColor="var(--border-strong)"
+                bg="var(--bg)"
+                fontSize="13px"
+                color="var(--text)"
+                placeholder="e.g. 01022222222"
+                value={parentPhone2}
+                onChange={(e) => {
+                  setParentPhone2(e.target.value);
+                  if (error) setError(null);
+                }}
+                _focus={{
+                  outline: "none",
+                  borderColor: "var(--accent)",
+                  boxShadow: "0 0 0 1px var(--accent)",
+                }}
+              />
+            </Box>
+          </Flex>
 
           {/* Modal Footer */}
           <Flex justify="flex-end" gap="10px" pt="6px">
@@ -277,7 +384,7 @@ export default function AddStudentModal({
               variant="outline"
               size="sm"
               disabled={isSubmitting}
-              onClick={onClose}
+              onClick={handleClose}
               h="32px"
               px="14px"
               fontSize="12.5px"

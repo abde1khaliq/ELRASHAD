@@ -91,15 +91,20 @@ export default function LectureRecordsTable({
     }
 
     let bg = "var(--bg-muted)";
+    let color = "var(--text-secondary)";
 
     if (status === "Present") {
-      bg = "rgba(34, 197, 94, 0.14)";
+      bg = "var(--ok-soft)";
+      color = "var(--ok-text)";
     } else if (status === "Late") {
-      bg = "rgba(245, 158, 11, 0.14)";
+      bg = "var(--warn-soft)";
+      color = "var(--warn-text)";
     } else if (status === "Absent") {
-      bg = "rgba(239, 68, 68, 0.13)";
+      bg = "var(--bad-soft)";
+      color = "var(--bad-text)";
     } else if (status === "Excused") {
-      bg = "rgba(59, 130, 246, 0.12)";
+      bg = "var(--info-soft)";
+      color = "var(--info-text)";
     }
 
     return (
@@ -110,11 +115,11 @@ export default function LectureRecordsTable({
         align="center"
         justify="center"
         bg={bg}
-        color="#000000"
+        color={color}
         fontWeight="600"
         fontSize="12.5px"
         letterSpacing="0.01em"
-        transition="background 0.1s ease"
+        transition="background 0.15s ease, color 0.15s ease"
       >
         {status}
       </Flex>
@@ -133,17 +138,21 @@ export default function LectureRecordsTable({
     }
 
     let displayText = `${quiz}`;
-    let bg = "rgba(99, 102, 241, 0.08)";
+    let bg = "var(--accent-soft)";
+    let color = "var(--accent-text)";
 
     if (quizTotal != null && quizTotal > 0) {
       displayText = `${quiz}/${quizTotal}`;
       const pct = (quiz / quizTotal) * 100;
       if (pct >= 80) {
-        bg = "rgba(34, 197, 94, 0.14)";
+        bg = "var(--ok-soft)";
+        color = "var(--ok-text)";
       } else if (pct >= 50) {
-        bg = "rgba(245, 158, 11, 0.14)";
+        bg = "var(--warn-soft)";
+        color = "var(--warn-text)";
       } else {
-        bg = "rgba(239, 68, 68, 0.13)";
+        bg = "var(--bad-soft)";
+        color = "var(--bad-text)";
       }
     }
 
@@ -155,11 +164,11 @@ export default function LectureRecordsTable({
         align="center"
         justify="center"
         bg={bg}
-        color="#000000"
+        color={color}
         fontWeight="700"
         fontFamily="var(--font-mono)"
         fontSize="13px"
-        transition="background 0.1s ease"
+        transition="background 0.15s ease, color 0.15s ease"
       >
         {displayText}
       </Flex>
@@ -177,14 +186,18 @@ export default function LectureRecordsTable({
       );
     }
 
-    let bg = "rgba(34, 197, 94, 0.14)";
+    let bg = "var(--ok-soft)";
+    let color = "var(--ok-text)";
 
     if (hw >= 80) {
-      bg = "rgba(34, 197, 94, 0.14)";
+      bg = "var(--ok-soft)";
+      color = "var(--ok-text)";
     } else if (hw >= 50) {
-      bg = "rgba(245, 158, 11, 0.14)";
+      bg = "var(--warn-soft)";
+      color = "var(--warn-text)";
     } else {
-      bg = "rgba(239, 68, 68, 0.13)";
+      bg = "var(--bad-soft)";
+      color = "var(--bad-text)";
     }
 
     return (
@@ -195,11 +208,11 @@ export default function LectureRecordsTable({
         align="center"
         justify="center"
         bg={bg}
-        color="#000000"
+        color={color}
         fontWeight="700"
         fontFamily="var(--font-mono)"
         fontSize="13px"
-        transition="background 0.1s ease"
+        transition="background 0.15s ease, color 0.15s ease"
       >
         {hw}%
       </Flex>

@@ -12,16 +12,18 @@ import (
 )
 
 const createStudent = `-- name: CreateStudent :one
-INSERT INTO students (username, group_id, code, phone_number)
-VALUES ($1, $2, $3, $4)
-RETURNING id, username, created_at, updated_at, group_id, code, phone_number
+INSERT INTO students (username, group_id, code, phone_number, parent_phone_1, parent_phone_2)
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING id, username, created_at, updated_at, group_id, code, phone_number, parent_phone_1, parent_phone_2
 `
 
 type CreateStudentParams struct {
-	Username    string      `json:"username"`
-	GroupID     int32       `json:"group_id"`
-	Code        pgtype.Int4 `json:"code"`
-	PhoneNumber pgtype.Text `json:"phone_number"`
+	Username     string      `json:"username"`
+	GroupID      int32       `json:"group_id"`
+	Code         pgtype.Int4 `json:"code"`
+	PhoneNumber  pgtype.Text `json:"phone_number"`
+	ParentPhone1 pgtype.Text `json:"parent_phone_1"`
+	ParentPhone2 pgtype.Text `json:"parent_phone_2"`
 }
 
 func (q *Queries) CreateStudent(ctx context.Context, arg CreateStudentParams) (Student, error) {
@@ -30,6 +32,8 @@ func (q *Queries) CreateStudent(ctx context.Context, arg CreateStudentParams) (S
 		arg.GroupID,
 		arg.Code,
 		arg.PhoneNumber,
+		arg.ParentPhone1,
+		arg.ParentPhone2,
 	)
 	var i Student
 	err := row.Scan(
@@ -40,12 +44,35 @@ func (q *Queries) CreateStudent(ctx context.Context, arg CreateStudentParams) (S
 		&i.GroupID,
 		&i.Code,
 		&i.PhoneNumber,
+		&i.ParentPhone1,
+		&i.ParentPhone2,
+	)
+	return i, err
+}
+
+const getStudentById = `-- name: GetStudentById :one
+SELECT id, username, created_at, updated_at, group_id, code, phone_number, parent_phone_1, parent_phone_2 FROM students WHERE id = $1
+`
+
+func (q *Queries) GetStudentById(ctx context.Context, id int32) (Student, error) {
+	row := q.db.QueryRow(ctx, getStudentById, id)
+	var i Student
+	err := row.Scan(
+		&i.ID,
+		&i.Username,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.GroupID,
+		&i.Code,
+		&i.PhoneNumber,
+		&i.ParentPhone1,
+		&i.ParentPhone2,
 	)
 	return i, err
 }
 
 const getStudentsByGroupId = `-- name: GetStudentsByGroupId :many
-SELECT id, username, created_at, updated_at, group_id, code, phone_number FROM students WHERE group_id = $1 ORDER BY id ASC
+SELECT id, username, created_at, updated_at, group_id, code, phone_number, parent_phone_1, parent_phone_2 FROM students WHERE group_id = $1 ORDER BY id ASC
 `
 
 func (q *Queries) GetStudentsByGroupId(ctx context.Context, groupID int32) ([]Student, error) {
@@ -65,6 +92,8 @@ func (q *Queries) GetStudentsByGroupId(ctx context.Context, groupID int32) ([]St
 			&i.GroupID,
 			&i.Code,
 			&i.PhoneNumber,
+			&i.ParentPhone1,
+			&i.ParentPhone2,
 		); err != nil {
 			return nil, err
 		}
@@ -74,4 +103,49 @@ func (q *Queries) GetStudentsByGroupId(ctx context.Context, groupID int32) ([]St
 		return nil, err
 	}
 	return items, nil
+}
+
+const updateStudent = `-- name: UpdateStudent :one
+UPDATE students
+SET username = $2,
+    code = $3,
+    phone_number = $4,
+    parent_phone_1 = $5,
+    parent_phone_2 = $6,
+    updated_at = now()
+WHERE id = $1
+RETURNING id, username, created_at, updated_at, group_id, code, phone_number, parent_phone_1, parent_phone_2
+`
+
+type UpdateStudentParams struct {
+	ID           int32       `json:"id"`
+	Username     string      `json:"username"`
+	Code         pgtype.Int4 `json:"code"`
+	PhoneNumber  pgtype.Text `json:"phone_number"`
+	ParentPhone1 pgtype.Text `json:"parent_phone_1"`
+	ParentPhone2 pgtype.Text `json:"parent_phone_2"`
+}
+
+func (q *Queries) UpdateStudent(ctx context.Context, arg UpdateStudentParams) (Student, error) {
+	row := q.db.QueryRow(ctx, updateStudent,
+		arg.ID,
+		arg.Username,
+		arg.Code,
+		arg.PhoneNumber,
+		arg.ParentPhone1,
+		arg.ParentPhone2,
+	)
+	var i Student
+	err := row.Scan(
+		&i.ID,
+		&i.Username,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.GroupID,
+		&i.Code,
+		&i.PhoneNumber,
+		&i.ParentPhone1,
+		&i.ParentPhone2,
+	)
+	return i, err
 }

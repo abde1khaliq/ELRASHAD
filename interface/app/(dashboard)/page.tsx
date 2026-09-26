@@ -187,7 +187,21 @@ export default function DashboardPage() {
           {/* Tab 1: Students Roster View */}
           {activeTab === "students" && (
             <Box>
-              <StudentTable students={students} />
+              <StudentTable
+                students={students}
+                onStudentUpdated={(updatedStudent) => {
+                  setFetchedGroup((prev) =>
+                    prev && prev.id === selectedGroup.id
+                      ? {
+                          ...prev,
+                          students: prev.students.map((s) =>
+                            s.id === updatedStudent.id ? updatedStudent : s
+                          ),
+                        }
+                      : prev
+                  );
+                }}
+              />
             </Box>
           )}
 

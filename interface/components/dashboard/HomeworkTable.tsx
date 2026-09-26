@@ -375,7 +375,7 @@ export default function HomeworkTable({
 
                       if (sub.status === "Submitted") {
                         bg = "var(--info-soft)";
-                        color = "var(--accent-text)";
+                        color = "var(--info-text)";
                         letter = "S";
                         title = "Submitted";
                       } else if (sub.status === "Late") {
