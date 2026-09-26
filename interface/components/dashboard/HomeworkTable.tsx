@@ -63,10 +63,10 @@ export default function HomeworkTable({
         mb="14px"
         wrap="wrap"
       >
-        <Flex align="center" gap="8px" flex="1" maxW="300px">
+        <Flex align="center" gap="8px" flex="1" maxW={{ base: "100%", sm: "300px" }}>
           <Flex
             align="center"
-            w="100%"
+            w={{ base: "100%", sm: "260px" }}
             h="34px"
             px="10px"
             borderRadius="var(--radius)"
@@ -94,8 +94,14 @@ export default function HomeworkTable({
           </Flex>
         </Flex>
 
-        {/* Legend */}
-        <Flex align="center" gap="8px" fontSize="11px" color="var(--text-muted)">
+        {/* Legend (hidden on small phones) */}
+        <Flex
+          display={{ base: "none", sm: "flex" }}
+          align="center"
+          gap="8px"
+          fontSize="11px"
+          color="var(--text-muted)"
+        >
           <Flex align="center" gap="3px">
             <Box w="14px" h="14px" borderRadius="3px" bg="var(--ok-soft)" color="var(--ok-text)" fontWeight="700" display="flex" alignItems="center" justifyContent="center" fontSize="10px">G</Box>
             <Text>Graded</Text>

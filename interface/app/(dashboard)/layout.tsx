@@ -30,7 +30,13 @@ export default function DashboardLayout({
           bg="var(--bg)"
         >
           <Topbar />
-          <Box flex="1" px="24px" pt="24px" pb="40px" maxW="100%">
+          <Box
+            flex="1"
+            px={{ base: "14px", sm: "18px", md: "24px" }}
+            pt={{ base: "16px", md: "24px" }}
+            pb={{ base: "24px", md: "40px" }}
+            maxW="100%"
+          >
             {children}
           </Box>
         </Box>

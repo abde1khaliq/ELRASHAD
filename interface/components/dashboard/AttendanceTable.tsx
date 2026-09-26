@@ -164,9 +164,15 @@ export default function AttendanceTable({
         </Flex>
 
         {/* Scroll Controls & Legend */}
-        <Flex gap="12px" align="center">
-          {/* Status Legend */}
-          <Flex align="center" gap="8px" fontSize="11px" color="var(--text-muted)">
+        <Flex gap="12px" align="center" wrap="wrap">
+          {/* Status Legend (hidden on small phones) */}
+          <Flex
+            display={{ base: "none", sm: "flex" }}
+            align="center"
+            gap="8px"
+            fontSize="11px"
+            color="var(--text-muted)"
+          >
             <Flex align="center" gap="3px">
               <Box w="14px" h="14px" borderRadius="3px" bg="var(--ok-soft)" color="var(--ok-text)" fontWeight="700" display="flex" alignItems="center" justifyContent="center" fontSize="10px">P</Box>
               <Text>Present</Text>
@@ -181,8 +187,9 @@ export default function AttendanceTable({
             </Flex>
           </Flex>
 
-          {/* Left/Right Table Scrollers */}
+          {/* Left/Right Table Scrollers (hidden on mobile, swipe is natural) */}
           <Flex
+            display={{ base: "none", md: "flex" }}
             align="center"
             border="1px solid var(--border-strong)"
             borderRadius="var(--radius)"

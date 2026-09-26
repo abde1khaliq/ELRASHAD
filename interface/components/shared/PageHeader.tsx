@@ -32,7 +32,7 @@ export default function PageHeader({
     >
       <Box>
         <Text
-          fontSize="22px"
+          fontSize={{ base: "18px", sm: "22px" }}
           fontWeight="700"
           color="var(--text)"
           letterSpacing="-0.02em"
@@ -44,7 +44,7 @@ export default function PageHeader({
           <Text
             mt="4px"
             color="var(--text-muted)"
-            fontSize="13px"
+            fontSize={{ base: "12px", sm: "13px" }}
             fontWeight="500"
           >
             {subtitle}

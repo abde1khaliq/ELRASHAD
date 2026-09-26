@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Box, Flex, Spinner, Text } from "@chakra-ui/react";
 import {
   Plus,
-  Settings,
   PanelLeftClose,
   PanelLeftOpen,
+  X,
 } from "lucide-react";
 import { useGroup } from "@/context/group-context";
 import CreateGroupModal from "@/components/modals/CreateGroupModal";
@@ -28,6 +28,8 @@ export default function Sidebar() {
     isLoadingGroups,
     isSidebarCollapsed,
     toggleSidebar,
+    isMobileSidebarOpen,
+    closeMobileSidebar,
   } = useGroup();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
@@ -35,14 +37,15 @@ export default function Sidebar() {
 
   return (
     <>
+      {/* Desktop / Tablet Sidebar (Hidden on mobile <768px) */}
       <Box
         as="aside"
+        display={{ base: "none", md: "flex" }}
         w={sidebarWidth}
         minW={sidebarWidth}
         borderRight="1px solid var(--border)"
         bg="var(--bg-subtle)"
         minH="100vh"
-        display="flex"
         flexDirection="column"
         position="sticky"
         top="0"
@@ -268,6 +271,189 @@ export default function Sidebar() {
           <ThemeToggle showLabel={!isSidebarCollapsed} size={isSidebarCollapsed ? "sm" : "md"} />
         </Box>
       </Box>
+
+      {/* Mobile Drawer Overlay (<768px) */}
+      {isMobileSidebarOpen && (
+        <Box
+          display={{ base: "flex", md: "none" }}
+          position="fixed"
+          inset="0"
+          zIndex="50"
+        >
+          {/* Backdrop Scrim */}
+          <Box
+            position="fixed"
+            inset="0"
+            bg="rgba(0, 0, 0, 0.45)"
+            backdropFilter="blur(3px)"
+            onClick={closeMobileSidebar}
+            transition="opacity 0.2s ease"
+          />
+
+          {/* Drawer Sidebar Panel */}
+          <Box
+            as="aside"
+            w="280px"
+            maxW="85vw"
+            bg="var(--bg-subtle)"
+            borderRight="1px solid var(--border)"
+            h="100vh"
+            minH="100vh"
+            display="flex"
+            flexDirection="column"
+            position="relative"
+            zIndex="51"
+            shadow="var(--shadow-lg)"
+            userSelect="none"
+            animation="sidebar-slide-in 0.22s cubic-bezier(0.16, 1, 0.3, 1)"
+            style={{
+              scrollbarWidth: "none",
+            }}
+          >
+            {/* Mobile Header */}
+            <Flex
+              h="var(--topbar-h)"
+              px="16px"
+              align="center"
+              justify="space-between"
+              borderBottom="1px solid var(--border)"
+            >
+              <Text
+                fontWeight="700"
+                fontSize="14px"
+                letterSpacing="-0.01em"
+                color="var(--text)"
+              >
+                ELRASHAD
+              </Text>
+
+              <Flex
+                as="button"
+                w="30px"
+                h="30px"
+                align="center"
+                justify="center"
+                borderRadius="var(--radius-sm)"
+                color="var(--text-secondary)"
+                cursor="pointer"
+                onClick={closeMobileSidebar}
+                title="Close menu"
+                _hover={{
+                  bg: "var(--bg-muted)",
+                  color: "var(--text)",
+                }}
+              >
+                <X size={18} />
+              </Flex>
+            </Flex>
+
+            {/* Mobile Body */}
+            <Box px="12px" pt="14px" flex="1" overflowY="auto">
+              <Flex
+                as="button"
+                w="100%"
+                h="36px"
+                px="12px"
+                mb="16px"
+                align="center"
+                justify="center"
+                gap="8px"
+                borderRadius="var(--radius)"
+                bg="var(--accent)"
+                color="#ffffff"
+                fontWeight="600"
+                fontSize="13px"
+                cursor="pointer"
+                transition="all 0.12s ease"
+                onClick={() => {
+                  setIsCreateModalOpen(true);
+                  closeMobileSidebar();
+                }}
+                _hover={{
+                  bg: "var(--accent-hover)",
+                }}
+              >
+                <Plus size={16} strokeWidth={2.2} />
+                <Text>Create Group</Text>
+              </Flex>
+
+              <Text
+                mb="8px"
+                px="12px"
+                fontSize="11px"
+                fontWeight="700"
+                color="var(--text-muted)"
+                textTransform="uppercase"
+                letterSpacing="0.06em"
+              >
+                Groups
+              </Text>
+
+              {isLoadingGroups ? (
+                <Flex align="center" justify="center" py="20px">
+                  <Spinner size="sm" color="var(--accent)" />
+                </Flex>
+              ) : groups.length === 0 ? (
+                <Box px="12px" py="10px" textAlign="center">
+                  <Text fontSize="12px" color="var(--text-muted)">
+                    No groups found
+                  </Text>
+                </Box>
+              ) : (
+                <Flex direction="column" gap="4px">
+                  {groups.map((group, index) => {
+                    const active = selectedGroup?.id === group.id;
+                    const color = GROUP_COLORS[index % GROUP_COLORS.length];
+
+                    return (
+                      <Flex
+                        key={group.id}
+                        as="button"
+                        h="36px"
+                        w="100%"
+                        px="12px"
+                        align="center"
+                        gap="10px"
+                        borderRadius="var(--radius)"
+                        bg={active ? "var(--bg-muted)" : "transparent"}
+                        fontWeight={active ? "600" : "500"}
+                        fontSize="13px"
+                        color={active ? "var(--text)" : "var(--text-secondary)"}
+                        cursor="pointer"
+                        transition="all 0.12s ease"
+                        onClick={() => {
+                          setSelectedGroup(group);
+                          closeMobileSidebar();
+                        }}
+                        _hover={{
+                          bg: "var(--bg-muted)",
+                          color: "var(--text)",
+                        }}
+                      >
+                        <Box
+                          w="8px"
+                          h="8px"
+                          borderRadius="2px"
+                          bg={color}
+                          flexShrink={0}
+                        />
+                        <Text truncate textAlign="left">
+                          {group.name}
+                        </Text>
+                      </Flex>
+                    );
+                  })}
+                </Flex>
+              )}
+            </Box>
+
+            {/* Mobile Footer */}
+            <Box p="12px" borderTop="1px solid var(--border)">
+              <ThemeToggle showLabel={true} size="md" />
+            </Box>
+          </Box>
+        </Box>
+      )}
 
       <CreateGroupModal
         isOpen={isCreateModalOpen}

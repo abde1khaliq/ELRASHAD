@@ -59,10 +59,10 @@ export default function QuizTable({
         mb="14px"
         wrap="wrap"
       >
-        <Flex align="center" gap="8px" flex="1" maxW="300px">
+        <Flex align="center" gap="8px" flex="1" maxW={{ base: "100%", sm: "300px" }}>
           <Flex
             align="center"
-            w="100%"
+            w={{ base: "100%", sm: "260px" }}
             h="34px"
             px="10px"
             borderRadius="var(--radius)"
@@ -90,8 +90,14 @@ export default function QuizTable({
           </Flex>
         </Flex>
 
-        {/* Score Legend */}
-        <Flex align="center" gap="10px" fontSize="11px" color="var(--text-muted)">
+        {/* Score Legend (hidden on small phones) */}
+        <Flex
+          display={{ base: "none", sm: "flex" }}
+          align="center"
+          gap="10px"
+          fontSize="11px"
+          color="var(--text-muted)"
+        >
           <Flex align="center" gap="4px">
             <Box w="12px" h="12px" borderRadius="2px" bg="var(--ok-soft)" />
             <Text>≥ 85%</Text>

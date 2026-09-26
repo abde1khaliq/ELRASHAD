@@ -170,3 +170,20 @@ header, aside, main, div, input, select {
 .theme-toggle-btn:active {
   transform: scale(0.95);
 }
+
+@keyframes sidebar-slide-in {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .app {
+    grid-template-columns: 1fr;
+  }
+}

@@ -167,7 +167,7 @@ export default function LectureDetail({
     <Box>
       {/* Back Button and Lecture Header Banner */}
       <Box
-        p="18px 20px"
+        p={{ base: "14px", sm: "18px 20px" }}
         mb="20px"
         bg="var(--panel)"
         border="1px solid var(--border)"
@@ -234,7 +234,7 @@ export default function LectureDetail({
 
               {/* Inline Quiz Total Badge / Editor */}
               {isEditingQuizTotal ? (
-                <Flex align="center" gap="4px" ml="4px">
+                <Flex align="center" gap="4px" ml="4px" wrap="wrap">
                   <Input
                     type="number"
                     min="1"
@@ -331,12 +331,17 @@ export default function LectureDetail({
               )}
             </Flex>
 
-            <Text fontSize="18px" fontWeight="700" color="var(--text)">
+            <Text fontSize={{ base: "16px", sm: "18px" }} fontWeight="700" color="var(--text)">
               {lecture.title}
             </Text>
           </Box>
 
-          <Flex align="center" gap="14px" wrap="wrap">
+          <Flex
+            align={{ base: "stretch", sm: "center" }}
+            direction={{ base: "column", sm: "row" }}
+            gap={{ base: "8px", sm: "14px" }}
+            w={{ base: "100%", sm: "auto" }}
+          >
             <Text fontSize="12.5px" color="var(--text-secondary)">
               <Text as="span" fontWeight="700" color="var(--text)">
                 {recordedStudents.length}
@@ -355,6 +360,7 @@ export default function LectureDetail({
                 bg="var(--accent)"
                 color="#ffffff"
                 cursor="pointer"
+                w={{ base: "100%", sm: "auto" }}
                 onClick={handleOpenAdd}
                 _hover={{
                   bg: "var(--accent-hover)",

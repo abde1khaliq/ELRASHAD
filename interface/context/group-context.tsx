@@ -24,6 +24,11 @@ interface GroupContextValue {
   isSidebarCollapsed: boolean;
   setIsSidebarCollapsed: Dispatch<SetStateAction<boolean>>;
   toggleSidebar: () => void;
+  isMobileSidebarOpen: boolean;
+  setIsMobileSidebarOpen: Dispatch<SetStateAction<boolean>>;
+  openMobileSidebar: () => void;
+  closeMobileSidebar: () => void;
+  toggleMobileSidebar: () => void;
 }
 
 const GroupContext = createContext<GroupContextValue | undefined>(undefined);
@@ -33,9 +38,22 @@ export function GroupProvider({ children }: { children: ReactNode }) {
   const [selectedGroup, setSelectedGroup] = useState<Group | null>(null);
   const [isLoadingGroups, setIsLoadingGroups] = useState(true);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   const toggleSidebar = useCallback(() => {
     setIsSidebarCollapsed((prev) => !prev);
+  }, []);
+
+  const openMobileSidebar = useCallback(() => {
+    setIsMobileSidebarOpen(true);
+  }, []);
+
+  const closeMobileSidebar = useCallback(() => {
+    setIsMobileSidebarOpen(false);
+  }, []);
+
+  const toggleMobileSidebar = useCallback(() => {
+    setIsMobileSidebarOpen((prev) => !prev);
   }, []);
 
   const fetchGroups = useCallback(async () => {
@@ -95,6 +113,11 @@ export function GroupProvider({ children }: { children: ReactNode }) {
         isSidebarCollapsed,
         setIsSidebarCollapsed,
         toggleSidebar,
+        isMobileSidebarOpen,
+        setIsMobileSidebarOpen,
+        openMobileSidebar,
+        closeMobileSidebar,
+        toggleMobileSidebar,
       }}
     >
       {children}
