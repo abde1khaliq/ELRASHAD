@@ -1,0 +1,4 @@
+CREATE TABLE lectures (
+    id SERIAL PRIMARY KEY,
+    group_id INT NOT NULL REFERENCES groups(id) ON DELETE CASCADE
+);

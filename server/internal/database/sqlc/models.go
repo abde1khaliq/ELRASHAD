@@ -15,6 +15,14 @@ type Group struct {
 	UpdatedAt pgtype.Timestamp `json:"updated_at"`
 }
 
+type Lecture struct {
+	ID        int32            `json:"id"`
+	GroupID   int32            `json:"group_id"`
+	Name      pgtype.Text      `json:"name"`
+	CreatedAt pgtype.Timestamp `json:"created_at"`
+	UpdatedAt pgtype.Timestamp `json:"updated_at"`
+}
+
 type Student struct {
 	ID          int32            `json:"id"`
 	Username    string           `json:"username"`

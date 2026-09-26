@@ -1,0 +1,2 @@
+ALTER TABLE lectures
+    DROP COLUMN name TEXT

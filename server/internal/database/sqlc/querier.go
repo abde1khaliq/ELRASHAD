@@ -13,6 +13,7 @@ type Querier interface {
 	CreateStudent(ctx context.Context, arg CreateStudentParams) (Student, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	GetAllGroups(ctx context.Context) ([]Group, error)
+	GetAllLectures(ctx context.Context, groupID int32) ([]Lecture, error)
 	GetStudentsByGroupId(ctx context.Context, groupID int32) ([]Student, error)
 	GetUserByEmail(ctx context.Context, email string) (User, error)
 }
