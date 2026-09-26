@@ -55,17 +55,6 @@ export default function ThemeToggle({
       cursor="pointer"
       title={isDark ? "Switch to light theme" : "Switch to dark theme"}
       transition="all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)"
-      _hover={{
-        bg: "var(--bg-hover)",
-        borderColor: "var(--border-strong)",
-        transform: "scale(1.04)",
-        boxShadow: isDark
-          ? "0 0 12px rgba(99, 102, 241, 0.25)"
-          : "0 0 12px rgba(245, 158, 11, 0.25)",
-      }}
-      _active={{
-        transform: "scale(0.96)",
-      }}
     >
       <Flex
         align="center"

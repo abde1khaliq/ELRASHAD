@@ -266,27 +266,6 @@ export default function Sidebar() {
         {/* Footer / Theme & Settings */}
         <Box p={isSidebarCollapsed ? "8px" : "12px"} borderTop="1px solid var(--border)" display="flex" flexDirection="column" gap="6px">
           <ThemeToggle showLabel={!isSidebarCollapsed} size={isSidebarCollapsed ? "sm" : "md"} />
-          <Flex
-            h="34px"
-            px={isSidebarCollapsed ? "0" : "12px"}
-            align="center"
-            justify={isSidebarCollapsed ? "center" : "flex-start"}
-            gap="10px"
-            borderRadius="var(--radius)"
-            color="var(--text-secondary)"
-            fontWeight="500"
-            fontSize="12.5px"
-            cursor="pointer"
-            title="Settings"
-            transition="all 0.12s ease"
-            _hover={{
-              bg: "var(--bg-muted)",
-              color: "var(--text)",
-            }}
-          >
-            <Settings size={15} strokeWidth={1.8} />
-            {!isSidebarCollapsed && <Text>Settings</Text>}
-          </Flex>
         </Box>
       </Box>
 
