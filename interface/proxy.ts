@@ -7,8 +7,13 @@ export default auth((req) => {
 
   const isAuthPage =
     nextUrl.pathname.startsWith("/login") ||
-    nextUrl.pathname.startsWith("/register");
-  const isApiAuthRoute = nextUrl.pathname.startsWith("/api/auth");
+    nextUrl.pathname.startsWith("/register") ||
+    nextUrl.pathname.startsWith("/forgot-password");
+  const isApiAuthRoute =
+    nextUrl.pathname.startsWith("/api/auth") ||
+    nextUrl.pathname.startsWith("/api/proxy/api/users/forgot-password") ||
+    nextUrl.pathname.startsWith("/api/proxy/api/users/reset-password") ||
+    nextUrl.pathname.startsWith("/api/proxy/api/users/login");
 
   if (isAuthPage) {
     if (isLoggedIn) {

@@ -404,6 +404,25 @@ function ForgotPasswordForm() {
                 </Flex>
               )}
             </Button>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              fontSize="12px"
+              color="var(--text-secondary)"
+              onClick={() => {
+                setError("");
+                setSuccessMessage("");
+                setStep("request");
+              }}
+              _hover={{
+                color: "var(--text)",
+                bg: "var(--bg-muted)",
+              }}
+            >
+              Didn&apos;t receive a token? Request again
+            </Button>
           </Flex>
         </form>
       )}

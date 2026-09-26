@@ -3,10 +3,30 @@ import { NextRequest, NextResponse } from "next/server";
 
 const API_URL = process.env.API_URL || "http://localhost:8080";
 
+const PUBLIC_PATH_PREFIXES = [
+  "api/users/forgot-password",
+  "api/users/reset-password",
+  "api/users/login",
+  "users/forgot-password",
+  "users/reset-password",
+  "users/login",
+  "health",
+];
+
+function isPublicPath(pathSegment: string): boolean {
+  return PUBLIC_PATH_PREFIXES.some(
+    (prefix) => pathSegment === prefix || pathSegment.startsWith(`${prefix}/`)
+  );
+}
+
 async function handleProxy(
   req: NextRequest,
   context: { params: Promise<{ path: string[] }> }
 ) {
+  const resolvedParams = await context.params;
+  const pathSegment = resolvedParams.path ? resolvedParams.path.join("/") : "";
+  const isPublic = isPublicPath(pathSegment);
+
   const token = await getToken({
     req,
     secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
@@ -14,20 +34,20 @@ async function handleProxy(
 
   const accessToken = token?.accessToken as string | undefined;
 
-  if (!accessToken) {
+  if (!accessToken && !isPublic) {
     return NextResponse.json(
       { error: "Unauthorized: Please sign in." },
       { status: 401 }
     );
   }
 
-  const resolvedParams = await context.params;
-  const pathSegment = resolvedParams.path ? resolvedParams.path.join("/") : "";
   const searchParams = req.nextUrl.search;
   const targetUrl = `${API_URL}/${pathSegment}${searchParams}`;
 
   const headers = new Headers();
-  headers.set("Authorization", `Bearer ${accessToken}`);
+  if (accessToken) {
+    headers.set("Authorization", `Bearer ${accessToken}`);
+  }
   const contentType = req.headers.get("content-type");
   if (contentType) {
     headers.set("Content-Type", contentType);
