@@ -9,6 +9,7 @@ import GroupTabs from "@/components/dashboard/GroupTabs";
 import LectureList from "@/components/dashboard/LectureList";
 import LectureDetail from "@/components/dashboard/LectureDetail";
 import AddStudentModal from "@/components/modals/AddStudentModal";
+import CreateLectureModal from "@/components/modals/CreateLectureModal";
 import { useGroup } from "@/context/group-context";
 import { clientProxy } from "@/lib/client-proxy";
 import { Student } from "@/types/student";
@@ -30,6 +31,7 @@ export default function DashboardPage() {
     lectures: Lecture[];
   } | null>(null);
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
+  const [isCreateLectureOpen, setIsCreateLectureOpen] = useState(false);
 
   const isCurrentGroupLoaded =
     selectedGroup !== null && fetchedGroup?.id === selectedGroup.id;
@@ -142,7 +144,16 @@ export default function DashboardPage() {
           subtitle: selectedLecture
             ? `Lecture ${selectedLecture.number} · ${selectedLecture.title}`
             : `${lectureSessions.length} lecture${lectureSessions.length === 1 ? "" : "s"} scheduled for ${selectedGroup.name}.`,
-          actions: [],
+          actions: selectedLecture
+            ? []
+            : [
+                {
+                  label: "Add lecture",
+                  icon: Plus,
+                  primary: true,
+                  onClick: () => setIsCreateLectureOpen(true),
+                },
+              ],
         };
     }
   };
@@ -183,6 +194,7 @@ export default function DashboardPage() {
               lectures={lectureSessions}
               studentsCount={students.length}
               onSelectLecture={setSelectedLecture}
+              onCreateLecture={() => setIsCreateLectureOpen(true)}
             />
           )}
 
@@ -213,6 +225,27 @@ export default function DashboardPage() {
                   id: selectedGroup.id,
                   students: [newStudent],
                   lectures: [],
+                }
+          );
+        }}
+      />
+
+      {/* Create Lecture Modal */}
+      <CreateLectureModal
+        isOpen={isCreateLectureOpen}
+        onClose={() => setIsCreateLectureOpen(false)}
+        group={selectedGroup}
+        onLectureCreated={(newLecture) => {
+          setFetchedGroup((prev) =>
+            prev && prev.id === selectedGroup.id
+              ? {
+                  ...prev,
+                  lectures: [...prev.lectures, newLecture],
+                }
+              : {
+                  id: selectedGroup.id,
+                  students: [],
+                  lectures: [newLecture],
                 }
           );
         }}

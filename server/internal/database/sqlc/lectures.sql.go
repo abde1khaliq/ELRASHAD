@@ -7,7 +7,33 @@ package sqlc
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
+
+const createLecture = `-- name: CreateLecture :one
+INSERT INTO lectures (group_id, name)
+VALUES ($1, $2)
+RETURNING id, group_id, name, created_at, updated_at
+`
+
+type CreateLectureParams struct {
+	GroupID int32       `json:"group_id"`
+	Name    pgtype.Text `json:"name"`
+}
+
+func (q *Queries) CreateLecture(ctx context.Context, arg CreateLectureParams) (Lecture, error) {
+	row := q.db.QueryRow(ctx, createLecture, arg.GroupID, arg.Name)
+	var i Lecture
+	err := row.Scan(
+		&i.ID,
+		&i.GroupID,
+		&i.Name,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
 
 const getAllLectures = `-- name: GetAllLectures :many
 SELECT id, group_id, name, created_at, updated_at FROM lectures WHERE group_id = $1

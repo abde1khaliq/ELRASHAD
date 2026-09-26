@@ -16,5 +16,6 @@ func GroupRoutes(router *gin.RouterGroup, queries *sqlc.Queries) {
 		groups.GET("/:id/students", services.GetGroupStudents(queries))
 		groups.POST("/:id/students", services.CreateStudent(queries))
 		groups.GET("/:id/lectures", services.GetGroupLectures(queries))
+		groups.POST("/:id/lectures", services.CreateLecture(queries))
 	}
 }

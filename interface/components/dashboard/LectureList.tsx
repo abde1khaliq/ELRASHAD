@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   Box,
+  Button,
   Flex,
   Grid,
   Input,
@@ -15,18 +16,21 @@ import {
   GraduationCap,
   ArrowRight,
   Sparkles,
+  Plus,
 } from "lucide-react";
 import { LectureSession, DEFAULT_QUIZZES, DEFAULT_ASSIGNMENTS } from "@/types/dashboard-grid";
 
 interface LectureListProps {
   lectures: LectureSession[];
   onSelectLecture: (lecture: LectureSession) => void;
+  onCreateLecture?: () => void;
   studentsCount?: number;
 }
 
 export default function LectureList({
   lectures,
   onSelectLecture,
+  onCreateLecture,
   studentsCount = 0,
 }: LectureListProps) {
   const [searchQuery, setSearchQuery] = useState("");
@@ -112,6 +116,28 @@ export default function LectureList({
               ? "Lectures added to this group will appear here."
               : "Try adjusting your search query to find the lecture session."}
           </Text>
+
+          {lectures.length === 0 && onCreateLecture && (
+            <Button
+              size="sm"
+              mt="16px"
+              h="34px"
+              px="16px"
+              fontSize="12.5px"
+              fontWeight="600"
+              borderRadius="var(--radius)"
+              bg="var(--accent)"
+              color="#ffffff"
+              cursor="pointer"
+              onClick={onCreateLecture}
+              _hover={{
+                bg: "var(--accent-hover)",
+              }}
+            >
+              <Plus size={14} style={{ marginRight: "6px" }} />
+              Create Lecture
+            </Button>
+          )}
         </Box>
       ) : (
         <Grid
