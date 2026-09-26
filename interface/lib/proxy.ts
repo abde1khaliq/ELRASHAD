@@ -1,6 +1,10 @@
 import { auth } from "@/auth";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+const API_URL = (
+  process.env.API_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:8080"
+).replace(/\/+$/, "");
 
 export interface ProxyResponse<T = unknown> {
   data: T | null;
@@ -33,6 +37,9 @@ export async function proxyFetch<T = unknown>(
   const url = `${API_URL}${cleanPath}`;
 
   const headers = new Headers(init.headers || {});
+  if (session?.accessToken) {
+    headers.set("Authorization", `Bearer ${session.accessToken}`);
+  }
   if (!headers.has("Content-Type") && !(init.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
   }

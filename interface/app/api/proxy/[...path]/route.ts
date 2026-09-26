@@ -1,7 +1,12 @@
+import { auth } from "@/auth";
 import { getToken } from "next-auth/jwt";
 import { NextRequest, NextResponse } from "next/server";
 
-const API_URL = process.env.API_URL || "http://localhost:8080";
+const API_URL = (
+  process.env.API_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:8080"
+).replace(/\/+$/, "");
 
 const PUBLIC_PATH_PREFIXES = [
   "api/users/forgot-password",
@@ -19,6 +24,74 @@ function isPublicPath(pathSegment: string): boolean {
   );
 }
 
+async function getAccessToken(req: NextRequest): Promise<string | undefined> {
+  // 1. Try auth() from NextAuth v5 (works across HTTP and HTTPS automatically)
+  try {
+    const session = await auth();
+    if (session?.accessToken) {
+      return session.accessToken;
+    }
+  } catch (err) {
+    console.warn("auth() session lookup failed, trying token fallback:", err);
+  }
+
+  // 2. Fallback to getToken with dynamic secureCookie detection
+  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+  const isHttps =
+    req.nextUrl.protocol === "https:" ||
+    req.headers.get("x-forwarded-proto") === "https" ||
+    req.headers.get("referer")?.startsWith("https://") ||
+    process.env.NODE_ENV === "production";
+
+  // Try standard getToken with detected protocol
+  try {
+    const token = await getToken({
+      req,
+      secret,
+      secureCookie: isHttps,
+    });
+    if (token?.accessToken) {
+      return token.accessToken as string;
+    }
+  } catch {}
+
+  // Try standard getToken with opposite secureCookie setting (in case reverse proxy header is missing)
+  try {
+    const token = await getToken({
+      req,
+      secret,
+      secureCookie: !isHttps,
+    });
+    if (token?.accessToken) {
+      return token.accessToken as string;
+    }
+  } catch {}
+
+  // Try explicit cookie names used by Auth.js v5 and NextAuth v4
+  const cookieNames = [
+    "__Secure-authjs.session-token",
+    "authjs.session-token",
+    "__Secure-next-auth.session-token",
+    "next-auth.session-token",
+  ];
+
+  for (const cookieName of cookieNames) {
+    try {
+      const token = await getToken({
+        req,
+        secret,
+        cookieName,
+        secureCookie: cookieName.startsWith("__Secure-"),
+      });
+      if (token?.accessToken) {
+        return token.accessToken as string;
+      }
+    } catch {}
+  }
+
+  return undefined;
+}
+
 async function handleProxy(
   req: NextRequest,
   context: { params: Promise<{ path: string[] }> }
@@ -27,12 +100,7 @@ async function handleProxy(
   const pathSegment = resolvedParams.path ? resolvedParams.path.join("/") : "";
   const isPublic = isPublicPath(pathSegment);
 
-  const token = await getToken({
-    req,
-    secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
-  });
-
-  const accessToken = token?.accessToken as string | undefined;
+  const accessToken = await getAccessToken(req);
 
   if (!accessToken && !isPublic) {
     return NextResponse.json(
@@ -42,7 +110,8 @@ async function handleProxy(
   }
 
   const searchParams = req.nextUrl.search;
-  const targetUrl = `${API_URL}/${pathSegment}${searchParams}`;
+  const cleanPathSegment = pathSegment.replace(/^\/+/, "");
+  const targetUrl = `${API_URL}/${cleanPathSegment}${searchParams}`;
 
   const headers = new Headers();
   if (accessToken) {

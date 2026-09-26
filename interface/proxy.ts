@@ -5,15 +5,15 @@ export default auth((req) => {
   const { nextUrl } = req;
   const isLoggedIn = !!req.auth;
 
+  // Let API routes pass through to be handled by their dedicated route handlers
+  if (nextUrl.pathname.startsWith("/api/")) {
+    return NextResponse.next();
+  }
+
   const isAuthPage =
     nextUrl.pathname.startsWith("/login") ||
     nextUrl.pathname.startsWith("/register") ||
     nextUrl.pathname.startsWith("/forgot-password");
-  const isApiAuthRoute =
-    nextUrl.pathname.startsWith("/api/auth") ||
-    nextUrl.pathname.startsWith("/api/proxy/api/users/forgot-password") ||
-    nextUrl.pathname.startsWith("/api/proxy/api/users/reset-password") ||
-    nextUrl.pathname.startsWith("/api/proxy/api/users/login");
 
   if (isAuthPage) {
     if (isLoggedIn) {
@@ -22,7 +22,7 @@ export default auth((req) => {
     return NextResponse.next();
   }
 
-  if (!isLoggedIn && !isApiAuthRoute) {
+  if (!isLoggedIn) {
     let callbackUrl = nextUrl.pathname;
     if (nextUrl.search) {
       callbackUrl += nextUrl.search;

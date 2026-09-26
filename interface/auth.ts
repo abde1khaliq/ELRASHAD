@@ -140,7 +140,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (token && session.user) {
         session.user.id = (token.id as string) || (token.sub as string);
       }
-      if (token.error) {
+      if (token?.accessToken) {
+        session.accessToken = token.accessToken as string;
+      }
+      if (token?.refreshToken) {
+        session.refreshToken = token.refreshToken as string;
+      }
+      if (token?.error) {
         session.error = token.error as string;
       }
       return session;

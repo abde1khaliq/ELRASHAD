@@ -9,6 +9,8 @@ declare module "next-auth" {
       name?: string | null;
       image?: string | null;
     };
+    accessToken?: string;
+    refreshToken?: string;
     error?: string;
   }
 
