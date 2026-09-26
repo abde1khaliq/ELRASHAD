@@ -21,10 +21,10 @@ export async function proxyFetch<T = unknown>(
 ): Promise<ProxyResponse<T>> {
   const session = await auth();
 
-  if (!session?.accessToken) {
+  if (!session?.user) {
     return {
       data: null,
-      error: "Unauthorized: No valid session or token found",
+      error: "Unauthorized: No valid session found",
       status: 401,
     };
   }
@@ -36,7 +36,6 @@ export async function proxyFetch<T = unknown>(
   if (!headers.has("Content-Type") && !(init.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
   }
-  headers.set("Authorization", `Bearer ${session.accessToken}`);
 
   try {
     const response = await fetch(url, {

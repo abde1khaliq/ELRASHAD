@@ -1,0 +1,42 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'interface/**'
+      - '.github/workflows/frontend.yml'
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'interface/**'
+      - '.github/workflows/frontend.yml'
+
+jobs:
+  lint-and-build:
+    name: Lint and Build Interface
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: interface
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run Linter
+        run: bun run lint
+
+      - name: Build Next.js Application
+        run: bun run build
+        env:
+          NEXTAUTH_SECRET: ci_dummy_secret_for_build_purposes_only_32_chars
+          AUTH_SECRET: ci_dummy_secret_for_build_purposes_only_32_chars
+          API_URL: http://localhost:8080

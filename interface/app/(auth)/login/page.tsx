@@ -4,13 +4,16 @@ import { useState, Suspense } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Box, Button, Flex, Heading, Input, Spinner, Text } from "@chakra-ui/react";
-import Link from "next/link";
 import { LogIn } from "lucide-react";
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const rawUrl = searchParams.get("callbackUrl");
+  const callbackUrl =
+    rawUrl && rawUrl.startsWith("/") && !rawUrl.startsWith("//")
+      ? rawUrl
+      : "/";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -178,26 +181,6 @@ function LoginForm() {
           </Button>
         </Flex>
       </form>
-
-      {/* Footer link */}
-      <Text
-        fontSize="12.5px"
-        color="var(--text-muted)"
-        mt="24px"
-        textAlign="center"
-      >
-        Don&apos;t have an account?{" "}
-        <Link
-          href="/register"
-          style={{
-            color: "var(--accent)",
-            fontWeight: 600,
-            textDecoration: "none",
-          }}
-        >
-          Create one
-        </Link>
-      </Text>
     </Box>
   );
 }

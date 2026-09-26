@@ -8,7 +8,7 @@ import (
 )
 
 type createGroupRequest struct {
-	Name string `json:"name" binding:"required"`
+	Name string `json:"name" binding:"required,min=1,max=100"`
 }
 
 func GetAllGroups(queries sqlc.Querier) gin.HandlerFunc {

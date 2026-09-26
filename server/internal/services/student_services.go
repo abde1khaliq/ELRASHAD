@@ -10,16 +10,16 @@ import (
 )
 
 type createStudentRequest struct {
-	Username    string  `json:"username" binding:"required"`
+	Username    string  `json:"username" binding:"required,min=1,max=100"`
 	GroupID     int32   `json:"group_id"`
-	Code        *int32  `json:"code"`
-	PhoneNumber *string `json:"phone_number"`
+	Code        *int32  `json:"code" binding:"omitempty,min=0"`
+	PhoneNumber *string `json:"phone_number" binding:"omitempty,max=30"`
 }
 
 func GetGroupStudents(queries sqlc.Querier) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		UnparsedGroupID, err := strconv.ParseInt(ctx.Param("id"), 10, 32)
-		if err != nil {
+		if err != nil || UnparsedGroupID <= 0 {
 			ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid group id"})
 			return
 		}
@@ -45,12 +45,14 @@ func CreateStudent(queries sqlc.Querier) gin.HandlerFunc {
 		groupID := form.GroupID
 		if paramID := ctx.Param("id"); paramID != "" {
 			parsedID, err := strconv.ParseInt(paramID, 10, 32)
-			if err == nil && parsedID > 0 {
-				groupID = int32(parsedID)
+			if err != nil || parsedID <= 0 {
+				ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid group id"})
+				return
 			}
+			groupID = int32(parsedID)
 		}
 
-		if groupID == 0 {
+		if groupID <= 0 {
 			ctx.JSON(http.StatusBadRequest, gin.H{"error": "group_id is required"})
 			return
 		}

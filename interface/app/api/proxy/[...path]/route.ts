@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { getToken } from "next-auth/jwt";
 import { NextRequest, NextResponse } from "next/server";
 
 const API_URL = process.env.API_URL || "http://localhost:8080";
@@ -7,9 +7,14 @@ async function handleProxy(
   req: NextRequest,
   context: { params: Promise<{ path: string[] }> }
 ) {
-  const session = await auth();
+  const token = await getToken({
+    req,
+    secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
+  });
 
-  if (!session?.accessToken) {
+  const accessToken = token?.accessToken as string | undefined;
+
+  if (!accessToken) {
     return NextResponse.json(
       { error: "Unauthorized: Please sign in." },
       { status: 401 }
@@ -22,7 +27,7 @@ async function handleProxy(
   const targetUrl = `${API_URL}/${pathSegment}${searchParams}`;
 
   const headers = new Headers();
-  headers.set("Authorization", `Bearer ${session.accessToken}`);
+  headers.set("Authorization", `Bearer ${accessToken}`);
   const contentType = req.headers.get("content-type");
   if (contentType) {
     headers.set("Content-Type", contentType);
@@ -41,6 +46,7 @@ async function handleProxy(
       method: req.method,
       headers,
       body,
+      signal: AbortSignal.timeout(10_000),
     });
 
     const responseContentType = backendRes.headers.get("content-type");
@@ -60,9 +66,11 @@ async function handleProxy(
       },
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Proxy request failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("Proxy error:", error);
+    return NextResponse.json(
+      { error: "Service unavailable or request timed out" },
+      { status: 502 }
+    );
   }
 }
 

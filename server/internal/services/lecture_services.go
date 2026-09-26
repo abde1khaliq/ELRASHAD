@@ -10,15 +10,15 @@ import (
 )
 
 type createLectureRequest struct {
-	Name      string `json:"name" binding:"required"`
+	Name      string `json:"name" binding:"required,min=1,max=200"`
 	GroupID   int32  `json:"group_id"`
-	QuizTotal *int32 `json:"quiz_total"`
+	QuizTotal *int32 `json:"quiz_total" binding:"omitempty,min=0"`
 }
 
 func GetGroupLectures(queries sqlc.Querier) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		UnparsedGroupID, err := strconv.ParseInt(ctx.Param("id"), 10, 32)
-		if err != nil {
+		if err != nil || UnparsedGroupID <= 0 {
 			ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid group id"})
 			return
 		}
@@ -44,12 +44,14 @@ func CreateLecture(queries sqlc.Querier) gin.HandlerFunc {
 		groupID := form.GroupID
 		if paramID := ctx.Param("id"); paramID != "" {
 			parsedID, err := strconv.ParseInt(paramID, 10, 32)
-			if err == nil && parsedID > 0 {
-				groupID = int32(parsedID)
+			if err != nil || parsedID <= 0 {
+				ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid group id"})
+				return
 			}
+			groupID = int32(parsedID)
 		}
 
-		if groupID == 0 {
+		if groupID <= 0 {
 			ctx.JSON(http.StatusBadRequest, gin.H{"error": "group_id is required"})
 			return
 		}
@@ -79,13 +81,13 @@ func CreateLecture(queries sqlc.Querier) gin.HandlerFunc {
 }
 
 type updateQuizTotalRequest struct {
-	QuizTotal *int32 `json:"quiz_total"`
+	QuizTotal *int32 `json:"quiz_total" binding:"omitempty,min=0"`
 }
 
 func UpdateLectureQuizTotal(queries sqlc.Querier) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		unparsedLectureID, err := strconv.ParseInt(ctx.Param("id"), 10, 32)
-		if err != nil {
+		if err != nil || unparsedLectureID <= 0 {
 			ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid lecture id"})
 			return
 		}
@@ -116,10 +118,10 @@ func UpdateLectureQuizTotal(queries sqlc.Querier) gin.HandlerFunc {
 }
 
 type createStudentLectureRecordRequest struct {
-	StudentID  int32   `json:"student_id" binding:"required"`
-	Homework   *int32  `json:"homework"`
-	Quiz       *int32  `json:"quiz"`
-	Attendance *string `json:"attendance"`
+	StudentID  int32   `json:"student_id" binding:"required,min=1"`
+	Homework   *int32  `json:"homework" binding:"omitempty,min=0,max=100"`
+	Quiz       *int32  `json:"quiz" binding:"omitempty,min=0"`
+	Attendance *string `json:"attendance" binding:"omitempty,oneof=Present Late Absent Excused"`
 }
 
 func GetLectureRecords(queries sqlc.Querier) gin.HandlerFunc {

@@ -100,7 +100,6 @@ export default function CreateGroupModal({
           </Flex>
           <Flex
             as="button"
-            type="button"
             w="28px"
             h="28px"
             align="center"

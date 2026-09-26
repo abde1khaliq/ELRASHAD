@@ -17,8 +17,11 @@ func GenerateTokens(userID int) (string, string, error) {
 	}
 
 	accessClaims := jwt.MapClaims{
-		"sub": userID,
-		"exp": time.Now().Add(15 * time.Minute).Unix(),
+		"sub":        userID,
+		"exp":        time.Now().Add(15 * time.Minute).Unix(),
+		"iat":        time.Now().Unix(),
+		"iss":        "elrashad-api",
+		"token_type": "access",
 	}
 	accessToken := jwt.NewWithClaims(jwt.SigningMethodHS256, accessClaims)
 	accessString, err := accessToken.SignedString([]byte(config.App.JWTSecret))
@@ -27,8 +30,11 @@ func GenerateTokens(userID int) (string, string, error) {
 	}
 
 	refreshClaims := jwt.MapClaims{
-		"sub": userID,
-		"exp": time.Now().Add(7 * 24 * time.Hour).Unix(),
+		"sub":        userID,
+		"exp":        time.Now().Add(7 * 24 * time.Hour).Unix(),
+		"iat":        time.Now().Unix(),
+		"iss":        "elrashad-api",
+		"token_type": "refresh",
 	}
 	refreshToken := jwt.NewWithClaims(jwt.SigningMethodHS256, refreshClaims)
 	refreshString, err := refreshToken.SignedString([]byte(config.App.JWTRefreshSecret))
@@ -41,8 +47,10 @@ func GenerateTokens(userID int) (string, string, error) {
 
 func ValidateToken(tokenStr string, isRefresh bool) (int, error) {
 	secret := config.App.JWTSecret
+	expectedType := "access"
 	if isRefresh {
 		secret = config.App.JWTRefreshSecret
+		expectedType = "refresh"
 	}
 	if len(secret) == 0 {
 		return 0, errors.New("JWT secret not configured")
@@ -61,6 +69,11 @@ func ValidateToken(tokenStr string, isRefresh bool) (int, error) {
 	if !ok {
 		return 0, errors.New("invalid claims")
 	}
+
+	if tokenType, ok := claims["token_type"].(string); ok && tokenType != expectedType {
+		return 0, errors.New("invalid token type")
+	}
+
 	sub, ok := claims["sub"].(float64)
 	if !ok {
 		return 0, errors.New("invalid subject claim")

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Box,
   Flex,
@@ -53,37 +53,46 @@ export default function RecordLectureStudentModal({
       ? lecture.id
       : parseInt(String(lecture.id).replace("lec-", ""), 10));
 
-  useEffect(() => {
-    if (!isOpen) return;
+  const [prevModalState, setPrevModalState] = useState<{
+    isOpen: boolean;
+    initialStudentId?: number;
+  }>({
+    isOpen: false,
+    initialStudentId: undefined,
+  });
 
-    if (initialStudentId) {
-      setSelectedStudentId(initialStudentId);
-    } else if (groupStudents.length > 0 && selectedStudentId === "") {
-      setSelectedStudentId(groupStudents[0].id);
-    }
-  }, [isOpen, initialStudentId, groupStudents, selectedStudentId]);
+  if (
+    prevModalState.isOpen !== isOpen ||
+    prevModalState.initialStudentId !== initialStudentId
+  ) {
+    setPrevModalState({
+      isOpen,
+      initialStudentId,
+    });
 
-  useEffect(() => {
-    if (selectedStudentId === "" || typeof selectedStudentId !== "number") {
-      setAttendanceStatus("Present");
-      setQuizScore("");
-      setHomeworkScore("");
-      return;
-    }
+    const nextId =
+      initialStudentId || (groupStudents.length > 0 ? groupStudents[0].id : "");
+    setSelectedStudentId(nextId);
 
-    const existing = existingRecords.find(
-      (r) => r.student_id === selectedStudentId
-    );
-    if (existing) {
-      setAttendanceStatus(existing.attendance || "Present");
-      setQuizScore(existing.quiz != null ? String(existing.quiz) : "");
-      setHomeworkScore(existing.homework != null ? String(existing.homework) : "");
+    if (nextId !== "" && typeof nextId === "number") {
+      const existing = existingRecords.find((r) => r.student_id === nextId);
+      if (existing) {
+        setAttendanceStatus(existing.attendance || "Present");
+        setQuizScore(existing.quiz != null ? String(existing.quiz) : "");
+        setHomeworkScore(
+          existing.homework != null ? String(existing.homework) : ""
+        );
+      } else {
+        setAttendanceStatus("Present");
+        setQuizScore("");
+        setHomeworkScore("");
+      }
     } else {
       setAttendanceStatus("Present");
       setQuizScore("");
       setHomeworkScore("");
     }
-  }, [selectedStudentId, existingRecords]);
+  }
 
   if (!isOpen) return null;
 
@@ -203,7 +212,6 @@ export default function RecordLectureStudentModal({
           </Flex>
           <Flex
             as="button"
-            type="button"
             w="28px"
             h="28px"
             align="center"
@@ -271,8 +279,29 @@ export default function RecordLectureStudentModal({
                 disabled={Boolean(initialStudentId)}
                 value={selectedStudentId}
                 onChange={(e) => {
-                  setSelectedStudentId(Number(e.target.value));
+                  const newId = Number(e.target.value);
+                  setSelectedStudentId(newId);
                   if (error) setError(null);
+                  if (newId && typeof newId === "number") {
+                    const existing = existingRecords.find(
+                      (r) => r.student_id === newId
+                    );
+                    if (existing) {
+                      setAttendanceStatus(existing.attendance || "Present");
+                      setQuizScore(
+                        existing.quiz != null ? String(existing.quiz) : ""
+                      );
+                      setHomeworkScore(
+                        existing.homework != null
+                          ? String(existing.homework)
+                          : ""
+                      );
+                    } else {
+                      setAttendanceStatus("Present");
+                      setQuizScore("");
+                      setHomeworkScore("");
+                    }
+                  }
                 }}
               >
                 {groupStudents.map((s) => {
@@ -304,29 +333,33 @@ export default function RecordLectureStudentModal({
               ].map((item) => {
                 const isSelected = attendanceStatus === item.value;
                 return (
-                  <Flex
+                  <button
                     key={item.value}
-                    as="button"
                     type="button"
                     onClick={() => setAttendanceStatus(item.value)}
-                    flex="1"
-                    minW="70px"
-                    py="7px"
-                    px="8px"
-                    align="center"
-                    justify="center"
-                    borderRadius="var(--radius)"
-                    border="1px solid"
-                    borderColor={isSelected ? item.color : "var(--border-strong)"}
-                    bg={isSelected ? item.bg : "var(--bg)"}
-                    color={isSelected ? item.text : "var(--text-secondary)"}
-                    fontWeight={isSelected ? "700" : "500"}
-                    fontSize="11.5px"
-                    cursor="pointer"
-                    transition="all 0.12s ease"
+                    style={{
+                      flex: "1",
+                      minWidth: "70px",
+                      paddingTop: "7px",
+                      paddingBottom: "7px",
+                      paddingLeft: "8px",
+                      paddingRight: "8px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      borderRadius: "var(--radius)",
+                      border: "1px solid",
+                      borderColor: isSelected ? item.color : "var(--border-strong)",
+                      backgroundColor: isSelected ? item.bg : "var(--bg)",
+                      color: isSelected ? item.text : "var(--text-secondary)",
+                      fontWeight: isSelected ? 700 : 500,
+                      fontSize: "11.5px",
+                      cursor: "pointer",
+                      transition: "all 0.12s ease",
+                    }}
                   >
                     {item.label}
-                  </Flex>
+                  </button>
                 );
               })}
             </Flex>

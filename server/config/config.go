@@ -29,6 +29,24 @@ func Load() {
 	}
 }
 
+func Validate() {
+	if App.PostgresDBUrl == "" {
+		log.Fatal("POSTGRES_DATABASE_URL is not set")
+	}
+	if App.JWTSecret == "" {
+		log.Fatal("JWT_SECRET must be set")
+	}
+	if len(App.JWTSecret) < 16 {
+		log.Fatal("JWT_SECRET is too short; must be at least 16 characters for security")
+	}
+	if App.JWTRefreshSecret == "" {
+		log.Fatal("JWT_REFRESH_SECRET must be set")
+	}
+	if len(App.JWTRefreshSecret) < 16 {
+		log.Fatal("JWT_REFRESH_SECRET is too short; must be at least 16 characters for security")
+	}
+}
+
 func getEnv(key, fallback string) string {
 	if value, exists := os.LookupEnv(key); exists {
 		return value

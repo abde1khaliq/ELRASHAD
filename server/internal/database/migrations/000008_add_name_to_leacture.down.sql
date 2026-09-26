@@ -1,2 +1,1 @@
-ALTER TABLE lectures
-    DROP COLUMN name TEXT
+ALTER TABLE lectures DROP COLUMN IF EXISTS name;

@@ -49,10 +49,13 @@ export default function DashboardPage() {
     return rawLectures.map((lec, idx) => mapLectureToSession(lec, idx));
   }, [rawLectures]);
 
-  // Reset selected lecture when group changes
-  useEffect(() => {
+  const currentGroupId = selectedGroup?.id ?? null;
+  const [prevGroupId, setPrevGroupId] = useState<number | null>(currentGroupId);
+
+  if (currentGroupId !== prevGroupId) {
+    setPrevGroupId(currentGroupId);
     setSelectedLecture(null);
-  }, [selectedGroup]);
+  }
 
   useEffect(() => {
     if (!selectedGroup) {
@@ -192,7 +195,6 @@ export default function DashboardPage() {
           {activeTab === "lectures" && !selectedLecture && (
             <LectureList
               lectures={lectureSessions}
-              studentsCount={students.length}
               onSelectLecture={setSelectedLecture}
               onCreateLecture={() => setIsCreateLectureOpen(true)}
             />

@@ -80,12 +80,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       return token;
     },
     async session({ session, token }) {
-      if (token) {
-        session.accessToken = token.accessToken as string | undefined;
-        session.refreshToken = token.refreshToken as string | undefined;
-        if (session.user) {
-          session.user.id = (token.id as string) || (token.sub as string);
-        }
+      if (token && session.user) {
+        session.user.id = (token.id as string) || (token.sub as string);
       }
       return session;
     },

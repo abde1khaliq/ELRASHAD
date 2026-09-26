@@ -57,12 +57,17 @@ export default function LectureDetail({
       ? lecture.id
       : parseInt(String(lecture.id).replace("lec-", ""), 10));
 
-  useEffect(() => {
-    setQuizTotal(lecture.quizTotal ?? null);
+  const currentQuizTotal = lecture.quizTotal ?? null;
+  const [prevLectureQuizTotal, setPrevLectureQuizTotal] = useState(
+    currentQuizTotal
+  );
+  if (currentQuizTotal !== prevLectureQuizTotal) {
+    setPrevLectureQuizTotal(currentQuizTotal);
+    setQuizTotal(currentQuizTotal);
     setQuizTotalInput(
-      lecture.quizTotal != null ? String(lecture.quizTotal) : ""
+      currentQuizTotal != null ? String(currentQuizTotal) : ""
     );
-  }, [lecture.quizTotal]);
+  }
 
   useEffect(() => {
     if (!lectureDbId || isNaN(lectureDbId)) return;

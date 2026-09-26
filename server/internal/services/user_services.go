@@ -1,7 +1,6 @@
 package services
 
 import (
-	"fmt"
 	"log"
 	"net/http"
 
@@ -18,8 +17,8 @@ type registerRequest struct {
 }
 
 type loginRequest struct {
-	Email    string `json:"email" validate:"required,email"`
-	Password string `json:"password" validate:"required,min=8"`
+	Email    string `json:"email" binding:"required,email"`
+	Password string `json:"password" binding:"required,min=8"`
 }
 
 func RegisterUser(queries sqlc.Querier) gin.HandlerFunc {
@@ -43,10 +42,10 @@ func RegisterUser(queries sqlc.Querier) gin.HandlerFunc {
 		})
 
 		if err != nil {
+			log.Printf("registration error: %v", err)
 			ctx.JSON(http.StatusInternalServerError, gin.H{
 				"error": "Failed to create user",
 			})
-			fmt.Print(err.Error())
 			return
 		}
 

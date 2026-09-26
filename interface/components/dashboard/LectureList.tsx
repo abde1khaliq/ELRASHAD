@@ -24,14 +24,12 @@ interface LectureListProps {
   lectures: LectureSession[];
   onSelectLecture: (lecture: LectureSession) => void;
   onCreateLecture?: () => void;
-  studentsCount?: number;
 }
 
 export default function LectureList({
   lectures,
   onSelectLecture,
   onCreateLecture,
-  studentsCount = 0,
 }: LectureListProps) {
   const [searchQuery, setSearchQuery] = useState("");
 
