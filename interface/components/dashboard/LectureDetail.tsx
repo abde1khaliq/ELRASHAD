@@ -1,28 +1,28 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Box,
+  Button,
   Flex,
+  Input,
+  Spinner,
   Text,
 } from "@chakra-ui/react";
 import {
   ArrowLeft,
-  CalendarCheck,
-  GraduationCap,
-  BookOpen,
   Calendar,
+  Edit2,
+  GraduationCap,
+  Plus,
+  Sparkles,
 } from "lucide-react";
-import {
-  LectureSession,
-  LectureSubTab,
-  DEFAULT_QUIZZES,
-  DEFAULT_ASSIGNMENTS,
-} from "@/types/dashboard-grid";
+import { LectureSession } from "@/types/dashboard-grid";
 import { Student } from "@/types/student";
-import AttendanceTable from "./AttendanceTable";
-import QuizTable from "./QuizTable";
-import HomeworkTable from "./HomeworkTable";
+import { StudentLectureRecord } from "@/types/student-lecture-record";
+import { clientProxy } from "@/lib/client-proxy";
+import LectureRecordsTable from "./LectureRecordsTable";
+import RecordLectureStudentModal from "@/components/modals/RecordLectureStudentModal";
 
 interface LectureDetailProps {
   lecture: LectureSession;
@@ -35,41 +35,128 @@ export default function LectureDetail({
   students,
   onBack,
 }: LectureDetailProps) {
-  const [activeSubTab, setActiveSubTab] = useState<LectureSubTab>("attendance");
+  const [records, setRecords] = useState<StudentLectureRecord[]>([]);
+  const [isLoadingRecords, setIsLoadingRecords] = useState(false);
+  const [isRecordModalOpen, setIsRecordModalOpen] = useState(false);
+  const [editingStudentId, setEditingStudentId] = useState<number | undefined>(
+    undefined
+  );
 
-  // Determine matching quiz and homework based on lecture index
-  const matchingQuiz = useMemo(() => {
-    const idx = lecture.number - 1;
-    return idx >= 0 && idx < DEFAULT_QUIZZES.length ? DEFAULT_QUIZZES[idx] : null;
-  }, [lecture.number]);
+  const [quizTotal, setQuizTotal] = useState<number | null>(
+    lecture.quizTotal ?? null
+  );
+  const [isEditingQuizTotal, setIsEditingQuizTotal] = useState(false);
+  const [quizTotalInput, setQuizTotalInput] = useState<string>(
+    lecture.quizTotal != null ? String(lecture.quizTotal) : ""
+  );
+  const [isSavingQuizTotal, setIsSavingQuizTotal] = useState(false);
 
-  const matchingAssignment = useMemo(() => {
-    const idx = lecture.number - 1;
-    return idx >= 0 && idx < DEFAULT_ASSIGNMENTS.length
-      ? DEFAULT_ASSIGNMENTS[idx]
-      : null;
-  }, [lecture.number]);
+  const lectureDbId =
+    lecture.rawId ??
+    (typeof lecture.id === "number"
+      ? lecture.id
+      : parseInt(String(lecture.id).replace("lec-", ""), 10));
 
-  const subTabs: { id: LectureSubTab; label: string; icon: typeof CalendarCheck; badge?: string }[] = [
-    {
-      id: "attendance",
-      label: "Attendance",
-      icon: CalendarCheck,
-      badge: "1 session",
-    },
-    {
-      id: "quiz",
-      label: "Quiz",
-      icon: GraduationCap,
-      badge: matchingQuiz ? `${matchingQuiz.maxScore} pts` : undefined,
-    },
-    {
-      id: "homework",
-      label: "Homework",
-      icon: BookOpen,
-      badge: matchingAssignment ? `${matchingAssignment.maxPoints} pts` : undefined,
-    },
-  ];
+  useEffect(() => {
+    setQuizTotal(lecture.quizTotal ?? null);
+    setQuizTotalInput(
+      lecture.quizTotal != null ? String(lecture.quizTotal) : ""
+    );
+  }, [lecture.quizTotal]);
+
+  useEffect(() => {
+    if (!lectureDbId || isNaN(lectureDbId)) return;
+
+    let isMounted = true;
+    async function fetchRecords() {
+      setIsLoadingRecords(true);
+      const res = await clientProxy<StudentLectureRecord[]>(
+        `/api/lectures/${lectureDbId}/records`
+      );
+      if (isMounted) {
+        if (res.data && Array.isArray(res.data)) {
+          setRecords(res.data);
+        } else {
+          setRecords([]);
+        }
+        setIsLoadingRecords(false);
+      }
+    }
+
+    fetchRecords();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [lectureDbId]);
+
+  // Filter students to ONLY those with a student_lecture_record for this lecture
+  const recordedStudentIds = useMemo(() => {
+    return new Set(records.map((r) => r.student_id));
+  }, [records]);
+
+  const recordedStudents = useMemo(() => {
+    return students.filter((s) => recordedStudentIds.has(s.id));
+  }, [students, recordedStudentIds]);
+
+  const handleRecordSaved = (newOrUpdatedRecord: StudentLectureRecord) => {
+    setRecords((prev) => {
+      const exists = prev.some(
+        (r) => r.student_id === newOrUpdatedRecord.student_id
+      );
+      if (exists) {
+        return prev.map((r) =>
+          r.student_id === newOrUpdatedRecord.student_id
+            ? newOrUpdatedRecord
+            : r
+        );
+      }
+      return [...prev, newOrUpdatedRecord];
+    });
+  };
+
+  const handleSaveQuizTotal = async () => {
+    setIsSavingQuizTotal(true);
+    let parsed: number | null = null;
+    if (quizTotalInput.trim() !== "") {
+      const num = parseInt(quizTotalInput.trim(), 10);
+      if (!isNaN(num) && num > 0) {
+        parsed = num;
+      }
+    }
+
+    const res = await clientProxy<{ id: number; quiz_total: number | null }>(
+      `/api/lectures/${lectureDbId}/quiz-total`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ quiz_total: parsed }),
+      }
+    );
+
+    if (res.data || res.status === 200) {
+      setQuizTotal(parsed);
+      setIsEditingQuizTotal(false);
+    }
+    setIsSavingQuizTotal(false);
+  };
+
+  const handleOpenAdd = () => {
+    setEditingStudentId(undefined);
+    setIsRecordModalOpen(true);
+  };
+
+  const handleOpenEdit = (studentId: number) => {
+    setEditingStudentId(studentId);
+    setIsRecordModalOpen(true);
+  };
+
+  const currentLectureSession: LectureSession = useMemo(
+    () => ({
+      ...lecture,
+      quizTotal,
+    }),
+    [lecture, quizTotal]
+  );
 
   return (
     <Box>
@@ -110,7 +197,7 @@ export default function LectureDetail({
           gap="12px"
         >
           <Box>
-            <Flex align="center" gap="8px" mb="4px">
+            <Flex align="center" gap="8px" mb="6px" wrap="wrap">
               <Box
                 as="span"
                 px="8px"
@@ -122,147 +209,187 @@ export default function LectureDetail({
                 bg="var(--accent-soft)"
                 color="var(--accent-text)"
                 border="1px solid var(--accent-border)"
+                display="inline-flex"
+                alignItems="center"
+                gap="4px"
               >
+                <Sparkles size={11} />
                 Lecture {lecture.number}
               </Box>
-              <Flex align="center" gap="4px" fontSize="12px" color="var(--text-muted)">
+
+              <Flex
+                align="center"
+                gap="4px"
+                fontSize="12px"
+                color="var(--text-muted)"
+              >
                 <Calendar size={13} />
                 <Text fontFamily="var(--font-mono)">{lecture.date}</Text>
               </Flex>
+
+              {/* Inline Quiz Total Badge / Editor */}
+              {isEditingQuizTotal ? (
+                <Flex align="center" gap="4px" ml="4px">
+                  <Input
+                    type="number"
+                    min="1"
+                    w="76px"
+                    h="26px"
+                    px="6px"
+                    fontSize="11.5px"
+                    fontFamily="var(--font-mono)"
+                    borderRadius="var(--radius-sm)"
+                    borderColor="var(--accent)"
+                    bg="var(--bg)"
+                    placeholder="Total"
+                    value={quizTotalInput}
+                    onChange={(e) => setQuizTotalInput(e.target.value)}
+                    autoFocus
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleSaveQuizTotal();
+                      if (e.key === "Escape") setIsEditingQuizTotal(false);
+                    }}
+                  />
+                  <Button
+                    size="xs"
+                    h="26px"
+                    px="8px"
+                    fontSize="11px"
+                    fontWeight="600"
+                    bg="var(--accent)"
+                    color="#ffffff"
+                    borderRadius="var(--radius-sm)"
+                    onClick={handleSaveQuizTotal}
+                    disabled={isSavingQuizTotal}
+                    _hover={{ bg: "var(--accent-hover)" }}
+                  >
+                    Save
+                  </Button>
+                  <Button
+                    size="xs"
+                    h="26px"
+                    px="6px"
+                    fontSize="11px"
+                    variant="ghost"
+                    borderRadius="var(--radius-sm)"
+                    onClick={() => setIsEditingQuizTotal(false)}
+                  >
+                    Cancel
+                  </Button>
+                </Flex>
+              ) : (
+                <Flex
+                  as="button"
+                  onClick={() => {
+                    setQuizTotalInput(
+                      quizTotal != null ? String(quizTotal) : ""
+                    );
+                    setIsEditingQuizTotal(true);
+                  }}
+                  align="center"
+                  gap="4px"
+                  px="8px"
+                  py="2px"
+                  fontSize="11px"
+                  fontWeight="600"
+                  borderRadius="var(--radius-sm)"
+                  border="1px solid"
+                  borderColor={
+                    quizTotal != null
+                      ? "var(--accent-border)"
+                      : "var(--border-strong)"
+                  }
+                  bg={
+                    quizTotal != null
+                      ? "var(--accent-soft)"
+                      : "var(--bg-muted)"
+                  }
+                  color={
+                    quizTotal != null
+                      ? "var(--accent-text)"
+                      : "var(--text-secondary)"
+                  }
+                  cursor="pointer"
+                  title="Click to edit Quiz Total Points"
+                  transition="all 0.12s ease"
+                  _hover={{
+                    borderColor: "var(--accent)",
+                    color: "var(--accent)",
+                  }}
+                >
+                  <GraduationCap size={11} />
+                  {quizTotal != null
+                    ? `Quiz Total: ${quizTotal} pts`
+                    : "+ Set Quiz Total"}
+                  <Edit2 size={10} style={{ opacity: 0.7 }} />
+                </Flex>
+              )}
             </Flex>
+
             <Text fontSize="18px" fontWeight="700" color="var(--text)">
               {lecture.title}
             </Text>
           </Box>
 
-          <Text fontSize="12.5px" color="var(--text-secondary)">
-            <Text as="span" fontWeight="600" color="var(--text)">
-              {students.length}
-            </Text>{" "}
-            Student{students.length === 1 ? "" : "s"} enrolled
-          </Text>
-        </Flex>
-      </Box>
+          <Flex align="center" gap="14px" wrap="wrap">
+            <Text fontSize="12.5px" color="var(--text-secondary)">
+              <Text as="span" fontWeight="700" color="var(--text)">
+                {recordedStudents.length}
+              </Text>{" "}
+              of {students.length} student{students.length === 1 ? "" : "s"} in lecture
+            </Text>
 
-      {/* Sub-Tabs Selector */}
-      <Box borderBottom="1px solid var(--border)" mb="20px">
-        <Flex gap="6px" overflowX="auto" pb="1px" scrollbarWidth="none">
-          {subTabs.map((tab) => {
-            const isActive = activeSubTab === tab.id;
-            const Icon = tab.icon;
-
-            return (
-              <Flex
-                key={tab.id}
-                as="button"
-                onClick={() => setActiveSubTab(tab.id)}
-                align="center"
-                gap="8px"
-                px="14px"
-                py="9px"
-                position="relative"
-                fontSize="13px"
-                fontWeight={isActive ? "600" : "500"}
-                color={isActive ? "var(--text)" : "var(--text-secondary)"}
-                borderBottom="2px solid"
-                borderColor={isActive ? "var(--accent)" : "transparent"}
+            {students.length > 0 && (
+              <Button
+                size="sm"
+                h="34px"
+                px="15px"
+                fontSize="12.5px"
+                fontWeight="600"
+                borderRadius="var(--radius)"
+                bg="var(--accent)"
+                color="#ffffff"
                 cursor="pointer"
-                transition="all 0.15s ease"
+                onClick={handleOpenAdd}
                 _hover={{
-                  color: "var(--text)",
-                  bg: isActive ? "transparent" : "var(--bg-muted)",
-                  borderRadius: isActive ? "0" : "var(--radius-sm)",
+                  bg: "var(--accent-hover)",
                 }}
               >
-                <Icon
-                  size={15}
-                  strokeWidth={isActive ? 2.2 : 1.8}
-                  color={isActive ? "var(--accent)" : "currentColor"}
-                />
-                <Text whiteSpace="nowrap">{tab.label}</Text>
-                {tab.badge && (
-                  <Box
-                    as="span"
-                    px="6px"
-                    py="1px"
-                    fontSize="10.5px"
-                    fontWeight="600"
-                    fontFamily="var(--font-mono)"
-                    borderRadius="999px"
-                    bg={isActive ? "var(--accent-soft)" : "var(--bg-muted)"}
-                    color={isActive ? "var(--accent-text)" : "var(--text-muted)"}
-                    border="1px solid"
-                    borderColor={
-                      isActive ? "var(--accent-border)" : "var(--border)"
-                    }
-                  >
-                    {tab.badge}
-                  </Box>
-                )}
-              </Flex>
-            );
-          })}
+                <Plus size={14} style={{ marginRight: "6px" }} />
+                Add Student to Lecture
+              </Button>
+            )}
+          </Flex>
         </Flex>
       </Box>
 
-      {/* Sub-Tab Content */}
-      {activeSubTab === "attendance" && (
-        <AttendanceTable students={students} sessions={[lecture]} />
+      {/* Unified Table Content */}
+      {isLoadingRecords ? (
+        <Flex justify="center" align="center" minH="240px">
+          <Spinner size="md" color="var(--accent)" borderWidth="2.5px" />
+        </Flex>
+      ) : (
+        <LectureRecordsTable
+          students={recordedStudents}
+          records={records}
+          onEditRecord={handleOpenEdit}
+          quizTotal={quizTotal}
+        />
       )}
 
-      {activeSubTab === "quiz" && (
-        <>
-          {matchingQuiz ? (
-            <QuizTable students={students} quizzes={[matchingQuiz]} />
-          ) : (
-            <Box
-              py="56px"
-              textAlign="center"
-              border="1px dashed var(--border)"
-              borderRadius="var(--radius-md)"
-              bg="var(--panel)"
-            >
-              <GraduationCap
-                size={32}
-                style={{ margin: "0 auto 12px", opacity: 0.4 }}
-              />
-              <Text fontSize="14px" fontWeight="600" color="var(--text)">
-                No Quiz for Lecture {lecture.number}
-              </Text>
-              <Text fontSize="12px" color="var(--text-muted)" mt="4px">
-                Quizzes are currently configured for earlier lecture sessions.
-              </Text>
-            </Box>
-          )}
-        </>
-      )}
-
-      {activeSubTab === "homework" && (
-        <>
-          {matchingAssignment ? (
-            <HomeworkTable students={students} assignments={[matchingAssignment]} />
-          ) : (
-            <Box
-              py="56px"
-              textAlign="center"
-              border="1px dashed var(--border)"
-              borderRadius="var(--radius-md)"
-              bg="var(--panel)"
-            >
-              <BookOpen
-                size={32}
-                style={{ margin: "0 auto 12px", opacity: 0.4 }}
-              />
-              <Text fontSize="14px" fontWeight="600" color="var(--text)">
-                No Homework for Lecture {lecture.number}
-              </Text>
-              <Text fontSize="12px" color="var(--text-muted)" mt="4px">
-                Homework assignments are currently configured for earlier lecture sessions.
-              </Text>
-            </Box>
-          )}
-        </>
-      )}
+      {/* Record Student Modal */}
+      <RecordLectureStudentModal
+        isOpen={isRecordModalOpen}
+        onClose={() => {
+          setIsRecordModalOpen(false);
+          setEditingStudentId(undefined);
+        }}
+        lecture={currentLectureSession}
+        groupStudents={students}
+        initialStudentId={editingStudentId}
+        existingRecords={records}
+        onRecordSaved={handleRecordSaved}
+      />
     </Box>
   );
 }

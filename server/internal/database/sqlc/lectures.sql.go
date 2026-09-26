@@ -12,18 +12,19 @@ import (
 )
 
 const createLecture = `-- name: CreateLecture :one
-INSERT INTO lectures (group_id, name)
-VALUES ($1, $2)
-RETURNING id, group_id, name, created_at, updated_at
+INSERT INTO lectures (group_id, name, quiz_total)
+VALUES ($1, $2, $3)
+RETURNING id, group_id, name, created_at, updated_at, quiz_total
 `
 
 type CreateLectureParams struct {
-	GroupID int32       `json:"group_id"`
-	Name    pgtype.Text `json:"name"`
+	GroupID   int32       `json:"group_id"`
+	Name      pgtype.Text `json:"name"`
+	QuizTotal pgtype.Int4 `json:"quiz_total"`
 }
 
 func (q *Queries) CreateLecture(ctx context.Context, arg CreateLectureParams) (Lecture, error) {
-	row := q.db.QueryRow(ctx, createLecture, arg.GroupID, arg.Name)
+	row := q.db.QueryRow(ctx, createLecture, arg.GroupID, arg.Name, arg.QuizTotal)
 	var i Lecture
 	err := row.Scan(
 		&i.ID,
@@ -31,12 +32,13 @@ func (q *Queries) CreateLecture(ctx context.Context, arg CreateLectureParams) (L
 		&i.Name,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.QuizTotal,
 	)
 	return i, err
 }
 
 const getAllLectures = `-- name: GetAllLectures :many
-SELECT id, group_id, name, created_at, updated_at FROM lectures WHERE group_id = $1
+SELECT id, group_id, name, created_at, updated_at, quiz_total FROM lectures WHERE group_id = $1
 `
 
 func (q *Queries) GetAllLectures(ctx context.Context, groupID int32) ([]Lecture, error) {
@@ -54,6 +56,7 @@ func (q *Queries) GetAllLectures(ctx context.Context, groupID int32) ([]Lecture,
 			&i.Name,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.QuizTotal,
 		); err != nil {
 			return nil, err
 		}
@@ -63,4 +66,48 @@ func (q *Queries) GetAllLectures(ctx context.Context, groupID int32) ([]Lecture,
 		return nil, err
 	}
 	return items, nil
+}
+
+const getLectureById = `-- name: GetLectureById :one
+SELECT id, group_id, name, created_at, updated_at, quiz_total FROM lectures WHERE id = $1 LIMIT 1
+`
+
+func (q *Queries) GetLectureById(ctx context.Context, id int32) (Lecture, error) {
+	row := q.db.QueryRow(ctx, getLectureById, id)
+	var i Lecture
+	err := row.Scan(
+		&i.ID,
+		&i.GroupID,
+		&i.Name,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.QuizTotal,
+	)
+	return i, err
+}
+
+const updateLectureQuizTotal = `-- name: UpdateLectureQuizTotal :one
+UPDATE lectures
+SET quiz_total = $2, updated_at = now()
+WHERE id = $1
+RETURNING id, group_id, name, created_at, updated_at, quiz_total
+`
+
+type UpdateLectureQuizTotalParams struct {
+	ID        int32       `json:"id"`
+	QuizTotal pgtype.Int4 `json:"quiz_total"`
+}
+
+func (q *Queries) UpdateLectureQuizTotal(ctx context.Context, arg UpdateLectureQuizTotalParams) (Lecture, error) {
+	row := q.db.QueryRow(ctx, updateLectureQuizTotal, arg.ID, arg.QuizTotal)
+	var i Lecture
+	err := row.Scan(
+		&i.ID,
+		&i.GroupID,
+		&i.Name,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.QuizTotal,
+	)
+	return i, err
 }

@@ -17,6 +17,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Student } from "@/types/student";
+import { StudentLectureRecord } from "@/types/student-lecture-record";
 import { DEFAULT_PROFILE_PICTURE } from "@/lib/constants";
 import {
   DEFAULT_SESSIONS,
@@ -27,9 +28,14 @@ import {
 interface AttendanceTableProps {
   students: Student[];
   sessions?: LectureSession[];
+  records?: StudentLectureRecord[];
 }
 
-export default function AttendanceTable({ students, sessions }: AttendanceTableProps) {
+export default function AttendanceTable({
+  students,
+  sessions,
+  records,
+}: AttendanceTableProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedMonth, setSelectedMonth] = useState<string>("All");
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -53,8 +59,8 @@ export default function AttendanceTable({ students, sessions }: AttendanceTableP
   }, [allSessions, selectedMonth]);
 
   const attendanceData = useMemo(() => {
-    return generateAttendanceGrid(students, allSessions);
-  }, [students, allSessions]);
+    return generateAttendanceGrid(students, allSessions, records);
+  }, [students, allSessions, records]);
 
   const filteredData = useMemo(() => {
     if (!searchQuery.trim()) return attendanceData;
@@ -336,7 +342,7 @@ export default function AttendanceTable({ students, sessions }: AttendanceTableP
                 />
                 <Text fontSize="14px" fontWeight="500">
                   {students.length === 0
-                    ? "No students enrolled in this group yet."
+                    ? "No students recorded for this lecture yet."
                     : "No students matching your search."}
                 </Text>
               </Box>

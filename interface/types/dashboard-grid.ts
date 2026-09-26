@@ -1,14 +1,17 @@
 import { Student } from "./student";
 import { Lecture } from "./lecture";
+import { StudentLectureRecord } from "./student-lecture-record";
 
 export type DashboardTab = "students" | "lectures";
 export type LectureSubTab = "attendance" | "quiz" | "homework";
 
 export interface LectureSession {
   id: string;
+  rawId?: number;
   title: string;
   date: string;
   number: number;
+  quizTotal?: number | null;
 }
 
 export function formatLectureDate(dateStr?: string | null): string {
@@ -47,9 +50,11 @@ export function mapLectureToSession(
 
   return {
     id: `lec-${lecture.id}`,
+    rawId: lecture.id,
     title,
     date,
     number,
+    quizTotal: lecture.quiz_total ?? null,
   };
 }
 
@@ -144,31 +149,57 @@ export const DEFAULT_ASSIGNMENTS: HomeworkAssignment[] = [
   { id: "hw-4", title: "HW 04 - Basis & Dimension", dueDate: "25 Sep", maxPoints: 10 },
 ];
 
-// Helper to deterministically generate realistic grid rows for any list of students
+// Helper to generate realistic or DB-backed grid rows for any list of students
 export function generateAttendanceGrid(
   students: Student[],
-  sessions: LectureSession[] = DEFAULT_SESSIONS
+  sessions: LectureSession[] = DEFAULT_SESSIONS,
+  dbRecords?: StudentLectureRecord[]
 ): StudentAttendanceRow[] {
+  const recordsMap = new Map<number, StudentLectureRecord>();
+  if (dbRecords) {
+    dbRecords.forEach((r) => recordsMap.set(r.student_id, r));
+  }
+
   return students.map((student, idx) => {
     const records: Record<string, AttendanceRecord> = {};
     let attended = 0;
 
     sessions.forEach((session, sIdx) => {
-      // Deterministic variation based on student id / index
-      const seed = (student.id * 17 + sIdx * 31 + idx * 7) % 100;
       let status: AttendanceRecord["status"] = "Present";
 
-      if (seed < 75) {
-        status = "Present";
-        attended += 1;
-      } else if (seed < 88) {
-        status = "Late";
-        attended += 0.8;
-      } else if (seed < 95) {
-        status = "Excused";
-        attended += 1;
+      if (dbRecords !== undefined) {
+        const dbRecord = recordsMap.get(student.id);
+        if (dbRecord && dbRecord.attendance) {
+          const att = dbRecord.attendance;
+          if (
+            att === "Present" ||
+            att === "Late" ||
+            att === "Absent" ||
+            att === "Excused"
+          ) {
+            status = att;
+          }
+        }
       } else {
-        status = "Absent";
+        // Fallback to deterministic variation
+        const seed = (student.id * 17 + sIdx * 31 + idx * 7) % 100;
+        if (seed < 75) {
+          status = "Present";
+        } else if (seed < 88) {
+          status = "Late";
+        } else if (seed < 95) {
+          status = "Excused";
+        } else {
+          status = "Absent";
+        }
+      }
+
+      if (status === "Present") {
+        attended += 1;
+      } else if (status === "Late") {
+        attended += 0.8;
+      } else if (status === "Excused") {
+        attended += 1;
       }
 
       records[session.id] = {
@@ -178,7 +209,10 @@ export function generateAttendanceGrid(
       };
     });
 
-    const rate = sessions.length > 0 ? Math.round((attended / sessions.length) * 100) : 100;
+    const rate =
+      sessions.length > 0
+        ? Math.round((attended / sessions.length) * 100)
+        : 100;
 
     return {
       student,
@@ -191,8 +225,14 @@ export function generateAttendanceGrid(
 
 export function generateQuizGrid(
   students: Student[],
-  quizzes: Quiz[] = DEFAULT_QUIZZES
+  quizzes: Quiz[] = DEFAULT_QUIZZES,
+  dbRecords?: StudentLectureRecord[]
 ): StudentQuizRow[] {
+  const recordsMap = new Map<number, StudentLectureRecord>();
+  if (dbRecords) {
+    dbRecords.forEach((r) => recordsMap.set(r.student_id, r));
+  }
+
   return students.map((student, idx) => {
     const scores: Record<string, QuizScore> = {};
     let totalScore = 0;
@@ -200,22 +240,32 @@ export function generateQuizGrid(
 
     quizzes.forEach((quiz, qIdx) => {
       maxTotalScore += quiz.maxScore;
-      const seed = (student.id * 23 + qIdx * 41 + idx * 13) % 100;
 
-      if (seed < 5) {
-        // Absent / Missed quiz
-        scores[quiz.id] = { quizId: quiz.id, score: null };
+      if (dbRecords !== undefined) {
+        const dbRecord = recordsMap.get(student.id);
+        if (dbRecord && dbRecord.quiz != null) {
+          scores[quiz.id] = { quizId: quiz.id, score: dbRecord.quiz };
+          totalScore += dbRecord.quiz;
+        } else {
+          scores[quiz.id] = { quizId: quiz.id, score: null };
+        }
       } else {
-        // Score between 70% and 100% of maxScore
-        const pct = 0.7 + (seed / 100) * 0.3;
-        const score = Math.min(quiz.maxScore, Math.round(quiz.maxScore * pct));
-        scores[quiz.id] = { quizId: quiz.id, score };
-        totalScore += score;
+        const seed = (student.id * 23 + qIdx * 41 + idx * 13) % 100;
+        if (seed < 5) {
+          scores[quiz.id] = { quizId: quiz.id, score: null };
+        } else {
+          const pct = 0.7 + (seed / 100) * 0.3;
+          const score = Math.min(quiz.maxScore, Math.round(quiz.maxScore * pct));
+          scores[quiz.id] = { quizId: quiz.id, score };
+          totalScore += score;
+        }
       }
     });
 
     const avgPct =
-      maxTotalScore > 0 ? Math.round((totalScore / maxTotalScore) * 100) : 100;
+      maxTotalScore > 0
+        ? Math.round((totalScore / maxTotalScore) * 100)
+        : 100;
 
     let letterGrade = "A";
     if (avgPct >= 90) letterGrade = "A+";
@@ -238,38 +288,75 @@ export function generateQuizGrid(
 
 export function generateHomeworkGrid(
   students: Student[],
-  assignments: HomeworkAssignment[] = DEFAULT_ASSIGNMENTS
+  assignments: HomeworkAssignment[] = DEFAULT_ASSIGNMENTS,
+  dbRecords?: StudentLectureRecord[]
 ): StudentHomeworkRow[] {
+  const recordsMap = new Map<number, StudentLectureRecord>();
+  if (dbRecords) {
+    dbRecords.forEach((r) => recordsMap.set(r.student_id, r));
+  }
+
   return students.map((student, idx) => {
     const submissions: Record<string, HomeworkSubmission> = {};
     let completedCount = 0;
 
     assignments.forEach((assignment, aIdx) => {
-      const seed = (student.id * 19 + aIdx * 37 + idx * 11) % 100;
-      let status: HomeworkSubmission["status"] = "Graded";
-      let points = assignment.maxPoints;
-
-      if (seed < 70) {
-        status = "Graded";
-        points = assignment.maxPoints;
-        completedCount += 1;
-      } else if (seed < 85) {
-        status = "Submitted";
-        completedCount += 1;
-      } else if (seed < 93) {
-        status = "Late";
-        points = assignment.maxPoints - 2;
-        completedCount += 1;
+      if (dbRecords !== undefined) {
+        const dbRecord = recordsMap.get(student.id);
+        if (dbRecord && dbRecord.homework != null) {
+          const points = dbRecord.homework;
+          let status: HomeworkSubmission["status"] = "Graded";
+          if (points >= 8) {
+            status = "Graded";
+            completedCount += 1;
+          } else if (points >= 5) {
+            status = "Late";
+            completedCount += 1;
+          } else if (points > 0) {
+            status = "Submitted";
+            completedCount += 1;
+          } else {
+            status = "Missing";
+          }
+          submissions[assignment.id] = {
+            assignmentId: assignment.id,
+            status,
+            points,
+          };
+        } else {
+          submissions[assignment.id] = {
+            assignmentId: assignment.id,
+            status: "Missing",
+            points: 0,
+          };
+        }
       } else {
-        status = "Missing";
-        points = 0;
-      }
+        const seed = (student.id * 19 + aIdx * 37 + idx * 11) % 100;
+        let status: HomeworkSubmission["status"] = "Graded";
+        let points = assignment.maxPoints;
 
-      submissions[assignment.id] = {
-        assignmentId: assignment.id,
-        status,
-        points,
-      };
+        if (seed < 70) {
+          status = "Graded";
+          points = assignment.maxPoints;
+          completedCount += 1;
+        } else if (seed < 85) {
+          status = "Submitted";
+          completedCount += 1;
+        } else if (seed < 93) {
+          status = "Late";
+          points = assignment.maxPoints - 2;
+          completedCount += 1;
+        } else {
+          status = "Missing";
+          points = 0;
+        }
+
+        submissions[assignment.id] = {
+          assignmentId: assignment.id,
+          status,
+          points,
+        };
+      }
     });
 
     const completionRate =

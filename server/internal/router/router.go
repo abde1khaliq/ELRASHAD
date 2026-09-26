@@ -44,6 +44,7 @@ func Setup(queries *sqlc.Queries) *gin.Engine {
 	api.UserRoutes(apiGroup, queries)
 	api.GroupRoutes(apiGroup, queries)
 	api.StudentRoutes(apiGroup, queries)
+	api.LectureRoutes(apiGroup, queries)
 
 	return router
 }

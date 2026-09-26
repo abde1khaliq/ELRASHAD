@@ -21,6 +21,7 @@ export default function CreateLectureModal({
   onLectureCreated,
 }: CreateLectureModalProps) {
   const [name, setName] = useState("");
+  const [quizTotal, setQuizTotal] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,17 +38,31 @@ export default function CreateLectureModal({
     setIsSubmitting(true);
     setError(null);
 
+    const payload: {
+      name: string;
+      group_id: number;
+      quiz_total?: number;
+    } = {
+      name: trimmedName,
+      group_id: group.id,
+    };
+
+    if (quizTotal.trim() !== "") {
+      const parsedQuizTotal = parseInt(quizTotal.trim(), 10);
+      if (!isNaN(parsedQuizTotal) && parsedQuizTotal > 0) {
+        payload.quiz_total = parsedQuizTotal;
+      }
+    }
+
     const res = await clientProxy<Lecture>(`/api/groups/${group.id}/lectures`, {
       method: "POST",
-      body: JSON.stringify({
-        name: trimmedName,
-        group_id: group.id,
-      }),
+      body: JSON.stringify(payload),
     });
 
     if (res.data) {
       onLectureCreated(res.data);
       setName("");
+      setQuizTotal("");
       setIsSubmitting(false);
       onClose();
     } else {
@@ -114,6 +129,7 @@ export default function CreateLectureModal({
           </Flex>
           <Flex
             as="button"
+            type="button"
             w="28px"
             h="28px"
             align="center"
@@ -147,7 +163,7 @@ export default function CreateLectureModal({
             </Box>
           )}
 
-          <Box mb="18px">
+          <Box mb="16px">
             <Text
               as="label"
               display="block"
@@ -175,6 +191,46 @@ export default function CreateLectureModal({
                 if (error) setError(null);
               }}
               autoFocus
+              _focus={{
+                outline: "none",
+                borderColor: "var(--accent)",
+                boxShadow: "0 0 0 1px var(--accent)",
+              }}
+            />
+          </Box>
+
+          <Box mb="18px">
+            <Flex justify="space-between" align="center" mb="6px">
+              <Text
+                as="label"
+                display="block"
+                fontSize="12px"
+                fontWeight="600"
+                color="var(--text-secondary)"
+              >
+                Quiz Total Points
+              </Text>
+              <Text fontSize="10.5px" color="var(--text-muted)">
+                Optional
+              </Text>
+            </Flex>
+            <Input
+              type="number"
+              min="1"
+              w="100%"
+              h="36px"
+              px="12px"
+              borderRadius="var(--radius)"
+              borderColor="var(--border-strong)"
+              bg="var(--bg)"
+              fontSize="13px"
+              color="var(--text)"
+              placeholder="e.g. 10 (can be updated later)"
+              value={quizTotal}
+              onChange={(e) => {
+                setQuizTotal(e.target.value);
+                if (error) setError(null);
+              }}
               _focus={{
                 outline: "none",
                 borderColor: "var(--accent)",

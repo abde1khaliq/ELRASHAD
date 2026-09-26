@@ -12,6 +12,7 @@ import {
 } from "@chakra-ui/react";
 import { Search, Users } from "lucide-react";
 import { Student } from "@/types/student";
+import { StudentLectureRecord } from "@/types/student-lecture-record";
 import { DEFAULT_PROFILE_PICTURE } from "@/lib/constants";
 import {
   DEFAULT_ASSIGNMENTS,
@@ -22,15 +23,20 @@ import {
 interface HomeworkTableProps {
   students: Student[];
   assignments?: HomeworkAssignment[];
+  records?: StudentLectureRecord[];
 }
 
-export default function HomeworkTable({ students, assignments: assignmentsProp }: HomeworkTableProps) {
+export default function HomeworkTable({
+  students,
+  assignments: assignmentsProp,
+  records,
+}: HomeworkTableProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const assignments = assignmentsProp ?? DEFAULT_ASSIGNMENTS;
 
   const homeworkData = useMemo(() => {
-    return generateHomeworkGrid(students, assignments);
-  }, [students, assignments]);
+    return generateHomeworkGrid(students, assignments, records);
+  }, [students, assignments, records]);
 
   const filteredData = useMemo(() => {
     if (!searchQuery.trim()) return homeworkData;
@@ -213,7 +219,7 @@ export default function HomeworkTable({ students, assignments: assignmentsProp }
                 />
                 <Text fontSize="14px" fontWeight="500">
                   {students.length === 0
-                    ? "No students enrolled in this group yet."
+                    ? "No students recorded for this homework yet."
                     : "No students matching your search."}
                 </Text>
               </Box>

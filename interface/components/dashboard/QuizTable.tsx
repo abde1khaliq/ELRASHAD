@@ -12,21 +12,27 @@ import {
 } from "@chakra-ui/react";
 import { Search, Users } from "lucide-react";
 import { Student } from "@/types/student";
+import { StudentLectureRecord } from "@/types/student-lecture-record";
 import { DEFAULT_PROFILE_PICTURE } from "@/lib/constants";
 import { DEFAULT_QUIZZES, Quiz, generateQuizGrid } from "@/types/dashboard-grid";
 
 interface QuizTableProps {
   students: Student[];
   quizzes?: Quiz[];
+  records?: StudentLectureRecord[];
 }
 
-export default function QuizTable({ students, quizzes: quizzesProp }: QuizTableProps) {
+export default function QuizTable({
+  students,
+  quizzes: quizzesProp,
+  records,
+}: QuizTableProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const quizzes = quizzesProp ?? DEFAULT_QUIZZES;
 
   const quizData = useMemo(() => {
-    return generateQuizGrid(students, quizzes);
-  }, [students, quizzes]);
+    return generateQuizGrid(students, quizzes, records);
+  }, [students, quizzes, records]);
 
   const filteredData = useMemo(() => {
     if (!searchQuery.trim()) return quizData;
@@ -205,7 +211,7 @@ export default function QuizTable({ students, quizzes: quizzesProp }: QuizTableP
                 />
                 <Text fontSize="14px" fontWeight="500">
                   {students.length === 0
-                    ? "No students enrolled in this group yet."
+                    ? "No students recorded for this quiz yet."
                     : "No students matching your search."}
                 </Text>
               </Box>

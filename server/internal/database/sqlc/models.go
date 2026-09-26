@@ -21,6 +21,7 @@ type Lecture struct {
 	Name      pgtype.Text      `json:"name"`
 	CreatedAt pgtype.Timestamp `json:"created_at"`
 	UpdatedAt pgtype.Timestamp `json:"updated_at"`
+	QuizTotal pgtype.Int4      `json:"quiz_total"`
 }
 
 type Student struct {
@@ -31,6 +32,15 @@ type Student struct {
 	GroupID     int32            `json:"group_id"`
 	Code        pgtype.Int4      `json:"code"`
 	PhoneNumber pgtype.Text      `json:"phone_number"`
+}
+
+type StudentLectureRecord struct {
+	ID         int32       `json:"id"`
+	LectureID  int32       `json:"lecture_id"`
+	StudentID  int32       `json:"student_id"`
+	Homework   pgtype.Int4 `json:"homework"`
+	Quiz       pgtype.Int4 `json:"quiz"`
+	Attendance pgtype.Text `json:"attendance"`
 }
 
 type User struct {

@@ -125,6 +125,7 @@ export default function AddStudentModal({
           </Flex>
           <Flex
             as="button"
+            type="button"
             w="28px"
             h="28px"
             align="center"
