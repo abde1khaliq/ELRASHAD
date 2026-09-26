@@ -1,6 +1,7 @@
 import { Student } from "./student";
 
-export type DashboardTab = "students" | "attendance" | "quizzes" | "homework";
+export type DashboardTab = "students" | "lectures";
+export type LectureSubTab = "attendance" | "quiz" | "homework";
 
 export interface LectureSession {
   id: string;

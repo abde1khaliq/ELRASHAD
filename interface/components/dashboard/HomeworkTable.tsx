@@ -15,16 +15,18 @@ import { Student } from "@/types/student";
 import { DEFAULT_PROFILE_PICTURE } from "@/lib/constants";
 import {
   DEFAULT_ASSIGNMENTS,
+  HomeworkAssignment,
   generateHomeworkGrid,
 } from "@/types/dashboard-grid";
 
 interface HomeworkTableProps {
   students: Student[];
+  assignments?: HomeworkAssignment[];
 }
 
-export default function HomeworkTable({ students }: HomeworkTableProps) {
+export default function HomeworkTable({ students, assignments: assignmentsProp }: HomeworkTableProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const assignments = DEFAULT_ASSIGNMENTS;
+  const assignments = assignmentsProp ?? DEFAULT_ASSIGNMENTS;
 
   const homeworkData = useMemo(() => {
     return generateHomeworkGrid(students, assignments);

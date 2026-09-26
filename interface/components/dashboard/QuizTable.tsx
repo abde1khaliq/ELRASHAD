@@ -13,15 +13,16 @@ import {
 import { Search, Users } from "lucide-react";
 import { Student } from "@/types/student";
 import { DEFAULT_PROFILE_PICTURE } from "@/lib/constants";
-import { DEFAULT_QUIZZES, generateQuizGrid } from "@/types/dashboard-grid";
+import { DEFAULT_QUIZZES, Quiz, generateQuizGrid } from "@/types/dashboard-grid";
 
 interface QuizTableProps {
   students: Student[];
+  quizzes?: Quiz[];
 }
 
-export default function QuizTable({ students }: QuizTableProps) {
+export default function QuizTable({ students, quizzes: quizzesProp }: QuizTableProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const quizzes = DEFAULT_QUIZZES;
+  const quizzes = quizzesProp ?? DEFAULT_QUIZZES;
 
   const quizData = useMemo(() => {
     return generateQuizGrid(students, quizzes);

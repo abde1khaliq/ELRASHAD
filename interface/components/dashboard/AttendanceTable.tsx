@@ -20,19 +20,21 @@ import { Student } from "@/types/student";
 import { DEFAULT_PROFILE_PICTURE } from "@/lib/constants";
 import {
   DEFAULT_SESSIONS,
+  LectureSession,
   generateAttendanceGrid,
 } from "@/types/dashboard-grid";
 
 interface AttendanceTableProps {
   students: Student[];
+  sessions?: LectureSession[];
 }
 
-export default function AttendanceTable({ students }: AttendanceTableProps) {
+export default function AttendanceTable({ students, sessions }: AttendanceTableProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedMonth, setSelectedMonth] = useState<string>("All");
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const allSessions = DEFAULT_SESSIONS;
+  const allSessions = sessions ?? DEFAULT_SESSIONS;
 
   // Extract unique months from session dates
   const months = useMemo(() => {

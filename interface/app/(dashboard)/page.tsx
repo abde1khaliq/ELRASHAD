@@ -1,23 +1,28 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Plus, CalendarCheck, GraduationCap, BookOpen } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Box, Flex, Spinner, Text } from "@chakra-ui/react";
 import PageHeader from "@/components/shared/PageHeader";
 import StudentTable from "@/components/dashboard/StudentTable";
-import AttendanceTable from "@/components/dashboard/AttendanceTable";
-import QuizTable from "@/components/dashboard/QuizTable";
-import HomeworkTable from "@/components/dashboard/HomeworkTable";
 import GroupTabs from "@/components/dashboard/GroupTabs";
+import LectureList from "@/components/dashboard/LectureList";
+import LectureDetail from "@/components/dashboard/LectureDetail";
 import AddStudentModal from "@/components/modals/AddStudentModal";
 import { useGroup } from "@/context/group-context";
 import { clientProxy } from "@/lib/client-proxy";
 import { Student } from "@/types/student";
-import { DashboardTab } from "@/types/dashboard-grid";
+import {
+  DashboardTab,
+  DEFAULT_SESSIONS,
+  LectureSession,
+} from "@/types/dashboard-grid";
 
 export default function DashboardPage() {
   const { selectedGroup, isLoadingGroups } = useGroup();
   const [activeTab, setActiveTab] = useState<DashboardTab>("students");
+  const [selectedLecture, setSelectedLecture] =
+    useState<LectureSession | null>(null);
   const [fetchedGroup, setFetchedGroup] = useState<{
     id: number;
     students: Student[];
@@ -27,10 +32,15 @@ export default function DashboardPage() {
   const isCurrentGroupLoaded =
     selectedGroup !== null && fetchedGroup?.id === selectedGroup.id;
   const isLoadingStudents = selectedGroup !== null && !isCurrentGroupLoaded;
-  
+
   const students = useMemo(() => {
     return isCurrentGroupLoaded && fetchedGroup ? fetchedGroup.students : [];
   }, [isCurrentGroupLoaded, fetchedGroup]);
+
+  // Reset selected lecture when group changes
+  useEffect(() => {
+    setSelectedLecture(null);
+  }, [selectedGroup]);
 
   useEffect(() => {
     if (!selectedGroup) {
@@ -57,15 +67,18 @@ export default function DashboardPage() {
     };
   }, [selectedGroup]);
 
-  // Tab Badge counts
+  // Tab badge counts
   const tabCounts = useMemo(() => {
     return {
       students: students.length,
-      attendanceRate: students.length > 0 ? "0%" : undefined,
-      quizzes: 0,
-      homework: 0,
+      lectures: DEFAULT_SESSIONS.length,
     };
   }, [students]);
+
+  const handleTabChange = (tab: DashboardTab) => {
+    setActiveTab(tab);
+    setSelectedLecture(null);
+  };
 
   if (isLoadingGroups) {
     return (
@@ -105,47 +118,12 @@ export default function DashboardPage() {
             },
           ],
         };
-      case "attendance":
+      case "lectures":
         return {
-          subtitle: `Lecture attendance sessions, roll calls & absence records.`,
-          actions: [
-            {
-              label: "Record Attendance",
-              icon: CalendarCheck,
-              primary: true,
-              onClick: () => {
-                // Placeholder action for recording attendance
-              },
-            },
-          ],
-        };
-      case "quizzes":
-        return {
-          subtitle: `Assessment marks, quiz history, and overall grade distribution.`,
-          actions: [
-            {
-              label: "Create Quiz",
-              icon: GraduationCap,
-              primary: true,
-              onClick: () => {
-                // Placeholder action for creating quiz
-              },
-            },
-          ],
-        };
-      case "homework":
-        return {
-          subtitle: `Homework assignments, student submissions & grading progress.`,
-          actions: [
-            {
-              label: "New Assignment",
-              icon: BookOpen,
-              primary: true,
-              onClick: () => {
-                // Placeholder action for creating assignment
-              },
-            },
-          ],
+          subtitle: selectedLecture
+            ? `Lecture ${selectedLecture.number} · ${selectedLecture.title}`
+            : `${DEFAULT_SESSIONS.length} lectures scheduled for ${selectedGroup.name}.`,
+          actions: [],
         };
     }
   };
@@ -163,7 +141,7 @@ export default function DashboardPage() {
       {/* Segmented Group Tabs */}
       <GroupTabs
         activeTab={activeTab}
-        onChange={setActiveTab}
+        onChange={handleTabChange}
         counts={tabCounts}
       />
 
@@ -180,19 +158,22 @@ export default function DashboardPage() {
             </Box>
           )}
 
-          {/* Tab 2: Attendance Matrix Grid */}
-          {activeTab === "attendance" && (
-            <AttendanceTable students={students} />
+          {/* Tab 2: Lectures List View */}
+          {activeTab === "lectures" && !selectedLecture && (
+            <LectureList
+              lectures={DEFAULT_SESSIONS}
+              studentsCount={students.length}
+              onSelectLecture={setSelectedLecture}
+            />
           )}
 
-          {/* Tab 3: Quizzes Matrix Grid */}
-          {activeTab === "quizzes" && (
-            <QuizTable students={students} />
-          )}
-
-          {/* Tab 4: Homework Matrix Grid */}
-          {activeTab === "homework" && (
-            <HomeworkTable students={students} />
+          {/* Tab 2 (Detail): Single Lecture Attendance, Quiz, Homework View */}
+          {activeTab === "lectures" && selectedLecture && (
+            <LectureDetail
+              lecture={selectedLecture}
+              students={students}
+              onBack={() => setSelectedLecture(null)}
+            />
           )}
         </>
       )}

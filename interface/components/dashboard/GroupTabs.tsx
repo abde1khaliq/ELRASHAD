@@ -1,7 +1,7 @@
 "use client";
 
 import { Box, Flex, Text } from "@chakra-ui/react";
-import { Users, CalendarCheck, GraduationCap, BookOpen } from "lucide-react";
+import { Users, BookOpen } from "lucide-react";
 import { DashboardTab } from "@/types/dashboard-grid";
 
 interface GroupTabsProps {
@@ -9,9 +9,7 @@ interface GroupTabsProps {
   onChange: (tab: DashboardTab) => void;
   counts?: {
     students?: number;
-    attendanceRate?: string;
-    quizzes?: number;
-    homework?: number;
+    lectures?: number;
   };
 }
 
@@ -28,22 +26,10 @@ export default function GroupTabs({
       badge: counts?.students != null ? `${counts.students}` : undefined,
     },
     {
-      id: "attendance" as DashboardTab,
-      label: "Attendance",
-      icon: CalendarCheck,
-      badge: counts?.attendanceRate,
-    },
-    {
-      id: "quizzes" as DashboardTab,
-      label: "Quizzes",
-      icon: GraduationCap,
-      badge: counts?.quizzes != null ? `${counts.quizzes}` : undefined,
-    },
-    {
-      id: "homework" as DashboardTab,
-      label: "Homework",
+      id: "lectures" as DashboardTab,
+      label: "Lectures",
       icon: BookOpen,
-      badge: counts?.homework != null ? `${counts.homework}` : undefined,
+      badge: counts?.lectures != null ? `${counts.lectures}` : undefined,
     },
   ];
 
