@@ -9,6 +9,7 @@ declare module "next-auth" {
       name?: string | null;
       image?: string | null;
     };
+    error?: string;
   }
 
   interface User {
@@ -21,6 +22,8 @@ declare module "next-auth/jwt" {
   interface JWT {
     accessToken?: string;
     refreshToken?: string;
+    accessTokenExpires?: number;
     id?: string;
+    error?: string;
   }
 }

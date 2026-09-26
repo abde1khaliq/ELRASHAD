@@ -155,3 +155,69 @@ func TestLoginUser_InvalidCredentials(t *testing.T) {
 		t.Fatalf("expected status 401 Unauthorized, got: %d", w.Code)
 	}
 }
+
+func TestRefreshToken_Success(t *testing.T) {
+	config.App.JWTSecret = "test-secret-key-1234567890123456"
+	config.App.JWTRefreshSecret = "test-refresh-key-1234567890123456"
+
+	_, refreshToken, err := security.GenerateTokens(42)
+	if err != nil {
+		t.Fatalf("failed to generate tokens: %v", err)
+	}
+
+	mock := &MockQuerier{}
+	router := gin.New()
+	router.POST("/refresh", services.RefreshToken(mock))
+
+	payload := map[string]string{
+		"refreshToken": refreshToken,
+	}
+	body, _ := json.Marshal(payload)
+
+	req := httptest.NewRequest(http.MethodPost, "/refresh", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected status 200 OK, got: %d (body: %s)", w.Code, w.Body.String())
+	}
+
+	var resp map[string]string
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("failed to decode response: %v", err)
+	}
+
+	if resp["accessToken"] == "" || resp["refreshToken"] == "" {
+		t.Fatal("expected new access and refresh tokens in response")
+	}
+
+	// Verify new access token is valid
+	uid, err := security.ValidateToken(resp["accessToken"], false)
+	if err != nil || uid != 42 {
+		t.Fatalf("expected valid token for user 42, got uid %d, err: %v", uid, err)
+	}
+}
+
+func TestRefreshToken_InvalidToken(t *testing.T) {
+	config.App.JWTSecret = "test-secret-key-1234567890123456"
+	config.App.JWTRefreshSecret = "test-refresh-key-1234567890123456"
+
+	mock := &MockQuerier{}
+	router := gin.New()
+	router.POST("/refresh", services.RefreshToken(mock))
+
+	payload := map[string]string{
+		"refreshToken": "invalid.jwt.token",
+	}
+	body, _ := json.Marshal(payload)
+
+	req := httptest.NewRequest(http.MethodPost, "/refresh", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusUnauthorized {
+		t.Fatalf("expected status 401 Unauthorized, got: %d", w.Code)
+	}
+}

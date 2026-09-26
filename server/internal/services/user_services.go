@@ -87,3 +87,35 @@ func LoginUser(queries sqlc.Querier) gin.HandlerFunc {
 		})
 	}
 }
+
+type refreshTokenRequest struct {
+	RefreshToken string `json:"refreshToken" binding:"required"`
+}
+
+func RefreshToken(queries sqlc.Querier) gin.HandlerFunc {
+	return func(ctx *gin.Context) {
+		var form refreshTokenRequest
+		if err := ctx.ShouldBindJSON(&form); err != nil {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "refreshToken is required"})
+			return
+		}
+
+		userID, err := security.ValidateToken(form.RefreshToken, true)
+		if err != nil {
+			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "invalid or expired refresh token"})
+			return
+		}
+
+		newAccessToken, newRefreshToken, err := security.GenerateTokens(userID)
+		if err != nil {
+			log.Printf("failed to generate refreshed tokens for user %d: %v", userID, err)
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "could not refresh tokens"})
+			return
+		}
+
+		ctx.JSON(http.StatusOK, gin.H{
+			"accessToken":  newAccessToken,
+			"refreshToken": newRefreshToken,
+		})
+	}
+}
