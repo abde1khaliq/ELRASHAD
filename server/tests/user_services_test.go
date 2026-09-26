@@ -1,0 +1,157 @@
+package tests
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/abde1khaliq/elrashad/config"
+	"github.com/abde1khaliq/elrashad/internal/database/sqlc"
+	"github.com/abde1khaliq/elrashad/internal/security"
+	"github.com/abde1khaliq/elrashad/internal/services"
+	"github.com/gin-gonic/gin"
+)
+
+func TestRegisterUser_Success(t *testing.T) {
+	mock := &MockQuerier{
+		CreateUserFunc: func(ctx context.Context, arg sqlc.CreateUserParams) (sqlc.User, error) {
+			if arg.Username != "testuser" || arg.Email != "test@example.com" {
+				t.Fatalf("unexpected user params: %+v", arg)
+			}
+			return sqlc.User{
+				ID:           1,
+				Username:     arg.Username,
+				Email:        arg.Email,
+				PasswordHash: arg.PasswordHash,
+			}, nil
+		},
+	}
+
+	router := gin.New()
+	router.POST("/register", services.RegisterUser(mock))
+
+	payload := map[string]string{
+		"username": "testuser",
+		"email":    "test@example.com",
+		"password": "password123",
+	}
+	body, _ := json.Marshal(payload)
+
+	req := httptest.NewRequest(http.MethodPost, "/register", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusCreated {
+		t.Fatalf("expected status 201 Created, got: %d (body: %s)", w.Code, w.Body.String())
+	}
+
+	var user sqlc.User
+	if err := json.Unmarshal(w.Body.Bytes(), &user); err != nil {
+		t.Fatalf("failed to decode response: %v", err)
+	}
+	if user.PasswordHash != "" {
+		t.Fatal("password hash should be redacted in response")
+	}
+}
+
+func TestRegisterUser_InvalidPayload(t *testing.T) {
+	mock := &MockQuerier{}
+
+	router := gin.New()
+	router.POST("/register", services.RegisterUser(mock))
+
+	// Missing email and short password (< 8 chars)
+	payload := map[string]string{
+		"username": "testuser",
+		"password": "123",
+	}
+	body, _ := json.Marshal(payload)
+
+	req := httptest.NewRequest(http.MethodPost, "/register", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("expected status 400 Bad Request, got: %d", w.Code)
+	}
+}
+
+func TestLoginUser_Success(t *testing.T) {
+	config.App.JWTSecret = "test-secret-key-1234567890123456"
+	config.App.JWTRefreshSecret = "test-refresh-key-1234567890123456"
+
+	hashed, _ := security.HashPassword("password123")
+
+	mock := &MockQuerier{
+		GetUserByEmailFunc: func(ctx context.Context, email string) (sqlc.User, error) {
+			if email != "user@example.com" {
+				return sqlc.User{}, errors.New("user not found")
+			}
+			return sqlc.User{
+				ID:           5,
+				Username:     "teacher",
+				Email:        email,
+				PasswordHash: hashed,
+			}, nil
+		},
+	}
+
+	router := gin.New()
+	router.POST("/login", services.LoginUser(mock))
+
+	payload := map[string]string{
+		"email":    "user@example.com",
+		"password": "password123",
+	}
+	body, _ := json.Marshal(payload)
+
+	req := httptest.NewRequest(http.MethodPost, "/login", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected status 200 OK, got: %d (body: %s)", w.Code, w.Body.String())
+	}
+
+	var resp map[string]string
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("failed to decode response: %v", err)
+	}
+
+	if resp["accessToken"] == "" || resp["refreshToken"] == "" {
+		t.Fatal("expected access and refresh tokens in response")
+	}
+}
+
+func TestLoginUser_InvalidCredentials(t *testing.T) {
+	mock := &MockQuerier{
+		GetUserByEmailFunc: func(ctx context.Context, email string) (sqlc.User, error) {
+			return sqlc.User{}, errors.New("user not found")
+		},
+	}
+
+	router := gin.New()
+	router.POST("/login", services.LoginUser(mock))
+
+	payload := map[string]string{
+		"email":    "unknown@example.com",
+		"password": "password123",
+	}
+	body, _ := json.Marshal(payload)
+
+	req := httptest.NewRequest(http.MethodPost, "/login", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusUnauthorized {
+		t.Fatalf("expected status 401 Unauthorized, got: %d", w.Code)
+	}
+}
