@@ -39,25 +39,6 @@ export default function Topbar() {
       zIndex="20"
     >
       <Flex gap="10px" align="center">
-        <Flex
-          as="button"
-          w="28px"
-          h="28px"
-          align="center"
-          justify="center"
-          borderRadius="var(--radius-sm)"
-          color="var(--text-secondary)"
-          cursor="pointer"
-          onClick={toggleSidebar}
-          title="Toggle sidebar"
-          transition="all 0.12s ease"
-          _hover={{
-            bg: "var(--bg-muted)",
-            color: "var(--text)",
-          }}
-        >
-          <PanelLeft size={16} strokeWidth={1.8} />
-        </Flex>
 
         <Flex gap="8px" align="center" fontSize="13px">
           <Text color="var(--text-secondary)" fontWeight="500">
@@ -73,7 +54,6 @@ export default function Topbar() {
       </Flex>
 
       <Flex align="center" gap="12px">
-        <ThemeToggle size="sm" />
 
         {session?.user && (
           <Flex align="center" gap="12px">

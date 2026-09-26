@@ -129,9 +129,6 @@ export default function EditStudentModal({
               <Text fontWeight="600" fontSize="14px" color="var(--text)" lineHeight="1.2">
                 Edit Student Info
               </Text>
-              <Text fontSize="11px" color="var(--text-muted)">
-                ID #{student.id}
-              </Text>
             </Box>
           </Flex>
           <Flex

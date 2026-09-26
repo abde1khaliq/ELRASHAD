@@ -135,13 +135,6 @@ export default function StudentTable({
                           >
                             {student.username}
                           </Text>
-                          <Text
-                            color="var(--text-muted)"
-                            fontSize="11px"
-                            mt="1px"
-                          >
-                            ID #{student.id}
-                          </Text>
                         </Box>
                       </Flex>
                     </GridItem>
