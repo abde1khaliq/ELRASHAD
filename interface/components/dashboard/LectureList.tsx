@@ -18,7 +18,7 @@ import {
   Sparkles,
   Plus,
 } from "lucide-react";
-import { LectureSession, DEFAULT_QUIZZES, DEFAULT_ASSIGNMENTS } from "@/types/dashboard-grid";
+import { LectureSession } from "@/types/dashboard-grid";
 
 interface LectureListProps {
   lectures: LectureSession[];
@@ -148,8 +148,6 @@ export default function LectureList({
           gap="16px"
         >
           {filteredLectures.map((lecture) => {
-            const hasQuiz = lecture.number <= DEFAULT_QUIZZES.length;
-            const hasHomework = lecture.number <= DEFAULT_ASSIGNMENTS.length;
 
             return (
               <Box
@@ -240,42 +238,6 @@ export default function LectureList({
                         <CalendarCheck size={11} />
                         Roll
                       </Flex>
-
-                      {hasQuiz && (
-                        <Flex
-                          align="center"
-                          gap="3px"
-                          fontSize="10.5px"
-                          fontWeight="600"
-                          color="var(--accent-text)"
-                          bg="var(--accent-soft)"
-                          px="6px"
-                          py="2px"
-                          borderRadius="var(--radius-sm)"
-                          title="Quiz available"
-                        >
-                          <GraduationCap size={11} />
-                          Quiz
-                        </Flex>
-                      )}
-
-                      {hasHomework && (
-                        <Flex
-                          align="center"
-                          gap="3px"
-                          fontSize="10.5px"
-                          fontWeight="600"
-                          color="var(--warn-text)"
-                          bg="var(--warn-soft)"
-                          px="6px"
-                          py="2px"
-                          borderRadius="var(--radius-sm)"
-                          title="Homework assignment available"
-                        >
-                          <BookOpen size={11} />
-                          HW
-                        </Flex>
-                      )}
                     </Flex>
 
                     <Flex
