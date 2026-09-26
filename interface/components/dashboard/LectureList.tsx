@@ -103,10 +103,14 @@ export default function LectureList({
             style={{ margin: "0 auto 12px", opacity: 0.4 }}
           />
           <Text fontSize="14px" fontWeight="600" color="var(--text)">
-            No lectures found
+            {lectures.length === 0
+              ? "No lectures created for this group yet"
+              : "No lectures matching your search"}
           </Text>
           <Text fontSize="12px" color="var(--text-muted)" mt="4px">
-            Try adjusting your search query to find the lecture session.
+            {lectures.length === 0
+              ? "Lectures added to this group will appear here."
+              : "Try adjusting your search query to find the lecture session."}
           </Text>
         </Box>
       ) : (
@@ -119,9 +123,9 @@ export default function LectureList({
           }}
           gap="16px"
         >
-          {filteredLectures.map((lecture, index) => {
-            const hasQuiz = index < DEFAULT_QUIZZES.length;
-            const hasHomework = index < DEFAULT_ASSIGNMENTS.length;
+          {filteredLectures.map((lecture) => {
+            const hasQuiz = lecture.number <= DEFAULT_QUIZZES.length;
+            const hasHomework = lecture.number <= DEFAULT_ASSIGNMENTS.length;
 
             return (
               <Box

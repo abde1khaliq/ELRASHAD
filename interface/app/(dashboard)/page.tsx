@@ -12,10 +12,11 @@ import AddStudentModal from "@/components/modals/AddStudentModal";
 import { useGroup } from "@/context/group-context";
 import { clientProxy } from "@/lib/client-proxy";
 import { Student } from "@/types/student";
+import { Lecture } from "@/types/lecture";
 import {
   DashboardTab,
-  DEFAULT_SESSIONS,
   LectureSession,
+  mapLectureToSession,
 } from "@/types/dashboard-grid";
 
 export default function DashboardPage() {
@@ -26,16 +27,25 @@ export default function DashboardPage() {
   const [fetchedGroup, setFetchedGroup] = useState<{
     id: number;
     students: Student[];
+    lectures: Lecture[];
   } | null>(null);
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
 
   const isCurrentGroupLoaded =
     selectedGroup !== null && fetchedGroup?.id === selectedGroup.id;
-  const isLoadingStudents = selectedGroup !== null && !isCurrentGroupLoaded;
+  const isLoadingGroupData = selectedGroup !== null && !isCurrentGroupLoaded;
 
   const students = useMemo(() => {
     return isCurrentGroupLoaded && fetchedGroup ? fetchedGroup.students : [];
   }, [isCurrentGroupLoaded, fetchedGroup]);
+
+  const rawLectures = useMemo(() => {
+    return isCurrentGroupLoaded && fetchedGroup ? fetchedGroup.lectures : [];
+  }, [isCurrentGroupLoaded, fetchedGroup]);
+
+  const lectureSessions = useMemo(() => {
+    return rawLectures.map((lec, idx) => mapLectureToSession(lec, idx));
+  }, [rawLectures]);
 
   // Reset selected lecture when group changes
   useEffect(() => {
@@ -48,19 +58,28 @@ export default function DashboardPage() {
     }
 
     let isMounted = true;
-    async function fetchStudents() {
-      const res = await clientProxy<Student[]>(
-        `/api/groups/${selectedGroup!.id}/students`
-      );
+    async function fetchGroupData() {
+      const [studentsRes, lecturesRes] = await Promise.all([
+        clientProxy<Student[]>(`/api/groups/${selectedGroup!.id}/students`),
+        clientProxy<Lecture[]>(`/api/groups/${selectedGroup!.id}/lectures`),
+      ]);
+
       if (isMounted) {
         setFetchedGroup({
           id: selectedGroup!.id,
-          students: res.data && Array.isArray(res.data) ? res.data : [],
+          students:
+            studentsRes.data && Array.isArray(studentsRes.data)
+              ? studentsRes.data
+              : [],
+          lectures:
+            lecturesRes.data && Array.isArray(lecturesRes.data)
+              ? lecturesRes.data
+              : [],
         });
       }
     }
 
-    fetchStudents();
+    fetchGroupData();
 
     return () => {
       isMounted = false;
@@ -71,9 +90,9 @@ export default function DashboardPage() {
   const tabCounts = useMemo(() => {
     return {
       students: students.length,
-      lectures: DEFAULT_SESSIONS.length,
+      lectures: lectureSessions.length,
     };
-  }, [students]);
+  }, [students.length, lectureSessions.length]);
 
   const handleTabChange = (tab: DashboardTab) => {
     setActiveTab(tab);
@@ -122,7 +141,7 @@ export default function DashboardPage() {
         return {
           subtitle: selectedLecture
             ? `Lecture ${selectedLecture.number} · ${selectedLecture.title}`
-            : `${DEFAULT_SESSIONS.length} lectures scheduled for ${selectedGroup.name}.`,
+            : `${lectureSessions.length} lecture${lectureSessions.length === 1 ? "" : "s"} scheduled for ${selectedGroup.name}.`,
           actions: [],
         };
     }
@@ -145,7 +164,7 @@ export default function DashboardPage() {
         counts={tabCounts}
       />
 
-      {isLoadingStudents ? (
+      {isLoadingGroupData ? (
         <Flex justify="center" align="center" minH="240px">
           <Spinner size="md" color="var(--accent)" borderWidth="2.5px" />
         </Flex>
@@ -161,7 +180,7 @@ export default function DashboardPage() {
           {/* Tab 2: Lectures List View */}
           {activeTab === "lectures" && !selectedLecture && (
             <LectureList
-              lectures={DEFAULT_SESSIONS}
+              lectures={lectureSessions}
               studentsCount={students.length}
               onSelectLecture={setSelectedLecture}
             />
@@ -186,8 +205,15 @@ export default function DashboardPage() {
         onStudentAdded={(newStudent) => {
           setFetchedGroup((prev) =>
             prev && prev.id === selectedGroup.id
-              ? { ...prev, students: [...prev.students, newStudent] }
-              : { id: selectedGroup.id, students: [newStudent] }
+              ? {
+                  ...prev,
+                  students: [...prev.students, newStudent],
+                }
+              : {
+                  id: selectedGroup.id,
+                  students: [newStudent],
+                  lectures: [],
+                }
           );
         }}
       />
